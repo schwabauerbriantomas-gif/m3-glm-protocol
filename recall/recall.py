@@ -13,7 +13,6 @@ Measured decisions encoded here (see docs/RECALL.md):
 from __future__ import annotations
 
 import re
-import sqlite3
 
 STRONG_SESS = 0.55   # best hit <= this -> inject up to SESS_SLOTS sessions
 STRONG_CODE = 0.70   # best code hit <= this -> inject 1

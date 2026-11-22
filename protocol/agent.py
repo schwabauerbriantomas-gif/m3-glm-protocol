@@ -20,7 +20,7 @@ from .prompts import ACTION_PROMPT, FINAL_PROMPT
 
 REFUSAL_RE = re.compile(
     r"(no specific|not specified|not mentioned|unknowable|cannot determine|"
-    r"no information|don't know|cannot answer|unclear|not enough)", re.I)
+    r"no information|don't know|cannot answer|unclear|not enough)", re.IGNORECASE)
 
 
 def initial_blocks(store: tools.MemoryStore, question: str,

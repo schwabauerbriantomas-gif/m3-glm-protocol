@@ -8,7 +8,6 @@ FTS5 table messages_fts(content) with rowid == turns.rowid is optional but the
 """
 from __future__ import annotations
 
-import json
 import sqlite3
 
 from . import llm

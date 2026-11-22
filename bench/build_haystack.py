@@ -18,7 +18,8 @@ from protocol import llm
 
 
 def build(src_json: str, out_db: str, embed: bool = True):
-    sessions = json.load(open(src_json))
+    with open(src_json) as f:
+        sessions = json.load(f)
     db = sqlite3.connect(out_db)
     db.execute("CREATE TABLE turns (session_id TEXT, date TEXT, role TEXT, "
                "content TEXT)")
