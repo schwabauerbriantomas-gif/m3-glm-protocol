@@ -40,19 +40,11 @@ pass commits nothing.
 ## Layout
 
 ```
-protocol/
-  config.py    # endpoints via env vars (no keys in code)
-  llm.py       # OpenAI-compatible chat + embeddings client
-  prompts.py   # action prompt, forced-commit final, entailment judge
-  actions.py   # [ANSWER]/[SEARCH]/[LEX]/[FULL] parser
-  tools.py     # MemoryStore: sqlite turns + embeddings + FTS5 + full session
-  judge.py     # entailment judge (Yes/No)
-  agent.py     # the validated loop (ladder included)
-bench/
-  build_haystack.py  # LongMemEval-S session JSON -> sqlite haystack
-  run_bench.py       # runs the protocol over a haystack + question set
-results/
-  RESULTS.md         # the measured evidence
+protocol/     # memory CONSUMPTION: forced-commit + action loop + ladder
+recall/       # memory SELECTION: gate bucket-best + window 5 + ladder (docs/RECALL.md)
+bench/        # haystack builder + benchmark runner
+results/      # the measured evidence
+docs/RECALL.md  # recall methodology with the measured decision table
 ```
 
 ## Quick start
