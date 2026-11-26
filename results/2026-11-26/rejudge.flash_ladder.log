@@ -1,0 +1,10 @@
+[rejudge] flash_ladder con glm-5.3-flash: 0 ya hechas, 500 pendientes
+[rejudge] 100 re-juzgadas | fallos 0
+[rejudge] 200 re-juzgadas | fallos 0
+[rejudge] 300 re-juzgadas | fallos 0
+[rejudge] 400 re-juzgadas | fallos 0
+[rejudge] 500 re-juzgadas | fallos 0
+[rejudge] juez principal 78.40% | glm-5.3-flash 78.60% (n=500)
+[rejudge] acuerdo 98.20% | kappa 0.9467 | ambos sí 388 | sólo principal 4 | sólo glm-5.3-flash 5 | ambos no 103
+[rejudge] desacuerdos por tipo: {'single-session-user': 4, 'multi-session': 1, 'single-session-preference': 2, 'temporal-reasoning': 2}
+exit 0

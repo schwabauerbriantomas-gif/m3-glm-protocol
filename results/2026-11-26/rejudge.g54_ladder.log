@@ -1,0 +1,10 @@
+[rejudge] g54_ladder con glm-5.3-flash: 0 ya hechas, 500 pendientes
+[rejudge] 100 re-juzgadas | fallos 0
+[rejudge] 200 re-juzgadas | fallos 0
+[rejudge] 300 re-juzgadas | fallos 0
+[rejudge] 400 re-juzgadas | fallos 0
+[rejudge] 500 re-juzgadas | fallos 0
+[rejudge] juez principal 80.00% | glm-5.3-flash 78.80% (n=500)
+[rejudge] acuerdo 98.40% | kappa 0.9511 | ambos sí 393 | sólo principal 7 | sólo glm-5.3-flash 1 | ambos no 99
+[rejudge] desacuerdos por tipo: {'single-session-user': 2, 'multi-session': 2, 'single-session-preference': 1, 'temporal-reasoning': 1, 'single-session-assistant': 2}
+exit 0

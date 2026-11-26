@@ -1,0 +1,88 @@
+{
+ "config": {
+  "model": "glm-5.3-flash",
+  "thinking": false,
+  "temperature": 0.2,
+  "tools": "ladder",
+  "judge": "official",
+  "judge_model": "glm-5.4",
+  "max_rounds": 5,
+  "initial_k": 5,
+  "block": [
+   14,
+   400
+  ],
+  "max_prompt_chars": 24000,
+  "ladder_policy": "commit",
+  "embed_model": "embeddinggemma-2",
+  "code": "4421f9338b01"
+ },
+ "questions": 500,
+ "judged": 500,
+ "errors": 0,
+ "error_ids": [],
+ "correct": 392,
+ "accuracy": 78.4,
+ "accuracy_itt": 78.4,
+ "keep_refusal": {
+  "questions": 0,
+  "delta": 0,
+  "accuracy": 78.4
+ },
+ "by_qtype": {
+  "knowledge-update": {
+   "correct": 67,
+   "n": 78,
+   "accuracy": 85.9
+  },
+  "multi-session": {
+   "correct": 92,
+   "n": 133,
+   "accuracy": 69.2
+  },
+  "single-session-assistant": {
+   "correct": 35,
+   "n": 56,
+   "accuracy": 62.5
+  },
+  "single-session-preference": {
+   "correct": 27,
+   "n": 30,
+   "accuracy": 90.0
+  },
+  "single-session-user": {
+   "correct": 61,
+   "n": 70,
+   "accuracy": 87.1
+  },
+  "temporal-reasoning": {
+   "correct": 110,
+   "n": 133,
+   "accuracy": 82.7
+  }
+ },
+ "phase2": {
+  "n": 16,
+  "rescues": 2,
+  "regressions": 1,
+  "phase1_judged": 16,
+  "rounds_median": 5.0
+ },
+ "phase1_only": {
+  "correct": 391,
+  "n": 500
+ },
+ "recall_at_k": {
+  "hit": 491,
+  "n": 500,
+  "rate": 98.2
+ },
+ "cost": {
+  "prompt_tokens_median": 4676.0,
+  "prompt_tokens_p90": 5158,
+  "prompt_tokens_mean": 5482,
+  "completion_tokens_median": 103.0,
+  "calls_median": 2.0,
+  "latency_s_median": 5.545
+ }
+}
