@@ -9,16 +9,20 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13", "3.14"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
       - name: Compile check
-        run: python -m compileall protocol recall bench
-      - name: Lint (ruff)
+        run: python -m compileall -q protocol recall bench tests
+      - name: Lint (ruff, pinned)
         run: |
-          pip install ruff
+          pip install "ruff==0.17.6"
           ruff check protocol recall bench tests
-      - name: Unit tests (stdlib runner)
+      - name: Unit tests (stdlib runner, no network)
         run: python tests/run_tests.py
