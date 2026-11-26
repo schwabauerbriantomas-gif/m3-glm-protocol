@@ -72,7 +72,7 @@ def test_recall_ladder_rescues_zero():
 
     r = recall("original question about wal", search_fn, sid="s1")
     assert r["arm"] == 2
-    assert r["esc_query"] == "original aboutabout" or "question" in r["esc_query"]
+    assert r["esc_query"] == "original question about"  # salient terms, longest first
     assert r["n"] == 1 and "rescued" in r["context"][0]
     assert len(calls) == 2  # exactly one escalation
 
@@ -97,14 +97,20 @@ def test_recall_no_escalation_when_phase1_hits():
     assert len(calls) == 1  # phase 2 never fired
 
 
-def test_budget_respected():
-    sess = [(0.50, f"m{i}", "x" * 1000) for i in range(5)]
-    inj = bucket_best_gate(sess, [])
-    lines = []
-    total = 0
-    for h in inj:
-        if total + len(h[2]) > 2400:
-            break
-        lines.append(h[2])
-        total += len(h[2])
-    assert total <= 2400 and len(lines) == 2  # 2400 // 1000
+def test_budget_cuts_lines_that_exceed_it():
+    """Each injected line is a 200-char snippet: a 450-char budget fits two of
+    them, and the default 2400 budget never cuts a full six-slot window."""
+    def search_fn(_):
+        return {"sess": [(0.50, f"m{i}", "x" * 1000) for i in range(5)], "code": []}
+
+    r = recall("anything at all", search_fn, budget=450)
+    assert r["n"] == 2 and all(len(line) == 200 for line in r["context"])
+    full = recall("anything at all", search_fn)
+    assert full["n"] == 5
+
+
+def test_gate_accepts_dict_hits_like_tuples():
+    inj = bucket_best_gate([{"dist": 0.52, "meta": "m1", "text": "t1"}],
+                           [{"dist": 0.65, "meta": "c1", "text": "k1"}])
+    assert [(h[1], h[2]) for h in inj] == [("m1", "t1"), ("c1", "k1")]
+    assert anti_json([{"text": '{"tool": 1}', "dist": 0.1}]) == []

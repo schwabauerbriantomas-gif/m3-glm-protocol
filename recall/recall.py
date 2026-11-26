@@ -22,21 +22,30 @@ MAX_CHARS = 2400     # injection budget (~600 tokens); window without budget is 
 JSON_PREFIXES = ("{", "[", '"')
 
 
+def _norm(h):
+    """A hit is a (dist, meta, text) tuple; a dict with dist|distance / meta /
+    text keys is accepted too and normalized, so every function below sees one
+    shape (the gate used to sort dicts by `h[0]` and crash)."""
+    if isinstance(h, dict):
+        return (h.get("dist", h.get("distance", 0.0)), h.get("meta", ""),
+                h.get("text", ""))
+    return h
+
+
 def anti_json(hits):
-    """Tool-call JSON of the corpus must never be injected (13.8% of a code
-    corpus is JSON-leading; the filter runs PRE-gate so a JSON top-hit cannot
+    """Tool-call JSON of the corpus must never be injected (it can be a large
+    share of a code corpus; the filter runs PRE-gate so a JSON top-hit cannot
     consume a scarce slot)."""
-    return [h for h in hits
-            if str(h[-1] if isinstance(h, tuple) else h.get("text", ""))
-            .lstrip()[:1] not in JSON_PREFIXES]
+    hits = [_norm(h) for h in hits]
+    return [h for h in hits if str(h[-1]).lstrip()[:1] not in JSON_PREFIXES]
 
 
 def bucket_best_gate(sess_hits, code_hits):
     """One gate decision over the union, bucket-best semantics: the threshold
     applies to the BEST hit of each bucket; ranks 2..n ride along ungated
     (they were gated implicitly by ranking under the best)."""
-    sess_hits = anti_json(sorted(sess_hits, key=lambda h: h[0]))
-    code_hits = anti_json(sorted(code_hits, key=lambda h: h[0]))
+    sess_hits = sorted(anti_json(sess_hits), key=lambda h: h[0])
+    code_hits = sorted(anti_json(code_hits), key=lambda h: h[0])
     injected = []
     if sess_hits and sess_hits[0][0] <= STRONG_SESS:
         injected.extend(sess_hits[:SESS_SLOTS])

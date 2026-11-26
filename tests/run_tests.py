@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
-"""Stdlib test runner — discovers test_* functions in this package.
-Zero dependencies: CI runs this directly, no pip install needed."""
+"""Stdlib test runner — discovers every tests/test_*.py module and its
+test_* functions. Zero dependencies: CI runs this directly, no pip install."""
 import importlib
 import inspect
 import sys
 import traceback
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
 
 def main() -> int:
-    mod = importlib.import_module("tests.test_unit")
-    tests = [(n, f) for n, f in inspect.getmembers(mod, inspect.isfunction)
-             if n.startswith("test_")]
+    tests = []
+    for path in sorted(Path(__file__).resolve().parent.glob("test_*.py")):
+        mod = importlib.import_module(f"tests.{path.stem}")
+        tests += [(f"{path.stem}.{name}", fn) for name, fn in
+                  inspect.getmembers(mod, inspect.isfunction)
+                  if name.startswith("test_") and fn.__module__ == mod.__name__]
     passed = failed = 0
     for name, fn in tests:
         try:
