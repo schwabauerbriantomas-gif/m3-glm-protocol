@@ -91,26 +91,34 @@ verdict = first yes/no token instead of the substring `yes` (a reply starting
 questions per ladder arm: its net effect (±1) is a count, not an estimate.
 
 **Cross-judge.** The judge model is one of the two models being compared.
-Both ladder arms were therefore re-judged with glm-5.3-flash from the saved
-answers, without re-running the agent. `rejudged.<arm>.jsonl` holds both
-verdicts per question; `rejudge.<arm>.log` is the console of that run (0
-failed calls):
+All four arms were therefore re-judged with glm-5.3-flash from the saved
+answers, without re-running the agent and with 0 failed calls
+(`scripts/rejudge.py` for the always arms; the same procedure, before it
+moved into the repository, for the ladder arms — `rejudge.<arm>.log` is that
+console). `rejudged.<arm>.jsonl` holds both verdicts per question:
 
 | Arm | Judge glm-5.4 | Judge glm-5.3-flash | Agreement | Cohen's kappa | Both yes / only glm-5.4 / only glm-5.3-flash / both no |
 |---|---|---|---|---|---|
 | glm-5.3-flash, ladder | 392 = 78.4% | 393 = 78.6% | 98.2% | 0.947 | 388 / 4 / 5 / 103 |
 | glm-5.4, ladder | 400 = 80% | 394 = 78.8% | 98.4% | 0.951 | 393 / 7 / 1 / 99 |
+| glm-5.3-flash, always | 401 = 80.2% | 401 = 80.2% | 97.2% | 0.912 | 394 / 7 / 7 / 92 |
+| glm-5.4, always | 402 = 80.4% | 400 = 80% | 98% | 0.937 | 396 / 6 / 4 / 94 |
 
-The same pair, on the verdicts of glm-5.3-flash:
+The same pairs, on the verdicts of glm-5.3-flash:
 
 | Pair | Correct | Only A / only B | Difference (B − A) | 95% CI | p |
 |---|---|---|---|---|---|
 | ladder: glm-5.3-flash (A) vs glm-5.4 (B) | 393 / 394 | 24 / 25 | +0.2 pp | −2.5 to +2.9 | 1.000 |
+| always: glm-5.3-flash (A) vs glm-5.4 (B) | 401 / 400 | 34 / 33 | −0.2 pp | −3.4 to +3.0 | 1.000 |
+| glm-5.3-flash: ladder (A) vs always (B) | 393 / 401 | 41 / 49 | +1.6 pp | −2.1 to +5.3 | 0.461 |
+| glm-5.4: ladder (A) vs always (B) | 394 / 400 | 40 / 46 | +1.2 pp | −2.4 to +4.8 | 0.590 |
 
 Under the flash judge the ladder gap between the models is +1 answer (394 vs
-393; only-flash 24, only-glm-5.4 25; p = 1.00) instead of +8 (p = 0.30). Each
-arm's absolute score moves by at most 6 answers (1.2 pp). The always arms
-were not cross-judged.
+393; only-flash 24, only-glm-5.4 25; p = 1.00) instead of +8 (p = 0.30), and
+the always-on gap is −1 (400 vs 401) instead of +1. Each arm's absolute
+score moves by at most 6 answers (1.2 pp). No pair is significant under
+either judge, and tools on every question still do not pay: +1.6 pp
+(p = 0.46) for glm-5.3-flash and +1.2 pp (p = 0.59) for glm-5.4.
 
 **The re-judge does not repeat to the verdict.** `scripts/rejudge.py` was
 then run a second time over the same 500 saved answers of the first row,
@@ -122,7 +130,7 @@ Temperature 0 does not make the judge deterministic. One re-judge moves
 separates the two models under it, and about a quarter of what the
 answerer itself moves between two runs (27–29 of 500, finding 3).
 
-**Files** in `results/2026-11-26/` (17 files, 3.5 MB). Per arm:
+**Files** in `results/2026-11-26/` (19 files, 4.8 MB). Per arm:
 `summary.<arm>.json` (counts, per-type accuracy, cost, configuration with the
 code digest); `per_question.<arm>.csv`, one row per question with
 `qid, qtype, phase, rounds, escalated, new_sessions, correct,
@@ -131,9 +139,10 @@ phase1_correct, prompt_tokens, completion_tokens, calls, latency_s`;
 those fields plus the model's answers (phase 1 and final), its search
 queries, the ids of the sessions it retrieved, whether it answered inside the
 loop and the size of each prompt. No conversation text is in them: the
-answers are a model's replies to a public benchmark. For the two ladder arms also
-`rejudged.<arm>.jsonl` and `rejudge.<arm>.log`. **Every table above is the
-output of** `python scripts/report_results.py results/2026-11-26
+answers are a model's replies to a public benchmark. Also
+`rejudged.<arm>.jsonl` for the four arms, `rejudge.<arm>.log` for the two
+ladder arms, and `rejudged.flash_ladder.pass2.jsonl`. **Every table above is
+the output of** `python scripts/report_results.py results/2026-11-26
 --questions data/questions.jsonl` over those files, and a test rebuilds them
 from the repository alone and fails if `RESULTS.md` carries a table line the
 script does not produce.

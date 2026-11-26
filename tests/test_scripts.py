@@ -353,7 +353,7 @@ def test_published_tables_are_this_scripts_output():
                "| PAIRED under the second judge |"}
     lines = [l for l in report_results.report(PUBLISHED, None).splitlines()
              if l.startswith("|") and l not in markers]
-    assert len(lines) >= 19   # 4 arms: 6 + 6 + 4 table lines and 3 under the second judge
+    assert len(lines) >= 24   # 4 arms: 6 + 6 table lines, 6 cross-judged, 6 under the second judge
     text = (ROOT / "results" / "RESULTS.md").read_text(encoding="utf-8")
     missing = [l for l in lines if l not in text]
     assert not missing, f"{len(missing)} table lines of the script are not in RESULTS.md: {missing[0]}"
@@ -372,7 +372,12 @@ def test_published_headline_numbers():
             "| glm-5.4: ladder (A) vs always (B) | 400 / 402 | 37 / 39 | +0.4 pp | −3.0 to +3.8 | 0.909 |",
             "| glm-5.3-flash, ladder | 392 = 78.4% | 393 = 78.6% | 98.2% | 0.947 | 388 / 4 / 5 / 103 |",
             "| glm-5.4, ladder | 400 = 80% | 394 = 78.8% | 98.4% | 0.951 | 393 / 7 / 1 / 99 |",
+            "| glm-5.3-flash, always | 401 = 80.2% | 401 = 80.2% | 97.2% | 0.912 | 394 / 7 / 7 / 92 |",
+            "| glm-5.4, always | 402 = 80.4% | 400 = 80% | 98% | 0.937 | 396 / 6 / 4 / 94 |",
             "| ladder: glm-5.3-flash (A) vs glm-5.4 (B) | 393 / 394 | 24 / 25 | +0.2 pp | −2.5 to +2.9 | 1.000 |",
+            "| always: glm-5.3-flash (A) vs glm-5.4 (B) | 401 / 400 | 34 / 33 | −0.2 pp | −3.4 to +3.0 | 1.000 |",
+            "| glm-5.3-flash: ladder (A) vs always (B) | 393 / 401 | 41 / 49 | +1.6 pp | −2.1 to +5.3 | 0.461 |",
+            "| glm-5.4: ladder (A) vs always (B) | 394 / 400 | 40 / 46 | +1.2 pp | −2.4 to +4.8 | 0.590 |",
             "29 of 500 verdicts flipped", "27 of 500 verdicts flipped",
             "unanswerable `_abs` 3/30", "unanswerable `_abs` 5/30",
             "unanswerable `_abs` 7/30", "unanswerable `_abs` 10/30",
@@ -405,3 +410,9 @@ def test_every_published_arm_comes_from_the_code_in_this_checkout():
         verdicts = [json.loads(l) for l in rows.read_text(encoding="utf-8").splitlines()]
         assert len(verdicts) == 500
         assert sum(bool(r["correct"]) for r in verdicts) == summary["correct"], path.name
+        rejudged = path.with_name(path.name.replace("summary.", "rejudged.").replace(".json", ".jsonl"))
+        again = {r["qid"]: r for r in publish_run.load_rows(rejudged)}      # every arm, both judges
+        assert len(again) == 500, rejudged.name
+        assert {q: r["correct_primary"] for q, r in again.items()} == \
+            {r["qid"]: bool(r["correct"]) for r in verdicts}, rejudged.name
+        assert {r["rejudge_model"] for r in again.values()} == {"glm-5.3-flash"}, rejudged.name
