@@ -47,9 +47,10 @@ arm, zero error rows:
   top-5 on 491/500 questions, and on 90–92% of the wrong answers.
 - **The judge is one of the two models.** Re-judged with glm-5.3-flash, the
   ladder arms score 78.6% and 78.8% (agreement 98.2–98.4%, kappa 0.95) and
-  the gap between them shrinks from 8 answers to 1. The judge is not
-  deterministic either: a second pass of that re-judge over the same answers
-  moved 7 of 500 verdicts.
+  the gap between them shrinks from 8 answers to 1; the always arms score
+  80.2% and 80.0% (kappa 0.91–0.94). No pair is significant under either
+  judge. The judge is not deterministic either: a second pass of that
+  re-judge over the same answers moved 7 of 500 verdicts.
 
 Provenance of every number, the 2026-11-22 runs and their caveats:
 `results/RESULTS.md`.
