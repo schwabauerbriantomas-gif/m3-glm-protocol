@@ -33,9 +33,9 @@ arm, zero error rows:
 | Arm | Accuracy | Wilson 95% | Phase 2 ran on | Prompt tokens / q (median) |
 |---|---|---|---|---|
 | glm-5.3-flash, ladder | 392/500 = 78.4% | 74.6–81.8 | 16 | 4,676 |
-| glm-5.4, ladder | 400/500 = 80.0% | 76.3–83.3 | 19 | 4,678 |
+| glm-5.4, ladder | 400/500 = 80.0% | 76.3–83.3 | 19 | 4,677.5 |
 | glm-5.3-flash, always | 401/500 = 80.2% | 76.5–83.5 | 500 | 9,962 |
-| glm-5.4, always | 402/500 = 80.4% | 76.7–83.6 | 500 | 9,748 |
+| glm-5.4, always | 402/500 = 80.4% | 76.7–83.6 | 500 | 9,748.5 |
 
 - **No pairwise difference is significant** (McNemar exact, 0.30 ≤ p ≤ 1.00).
   Re-running the identical phase-1 procedure flipped 27–29 of 500 verdicts,
@@ -47,7 +47,9 @@ arm, zero error rows:
   top-5 on 491/500 questions, and on 90–92% of the wrong answers.
 - **The judge is one of the two models.** Re-judged with glm-5.3-flash, the
   ladder arms score 78.6% and 78.8% (agreement 98.2–98.4%, kappa 0.95) and
-  the gap between them shrinks from 8 answers to 1.
+  the gap between them shrinks from 8 answers to 1. The judge is not
+  deterministic either: a second pass of that re-judge over the same answers
+  moved 7 of 500 verdicts.
 
 Provenance of every number, the 2026-11-22 runs and their caveats:
 `results/RESULTS.md`.
@@ -58,8 +60,9 @@ Provenance of every number, the 2026-11-22 runs and their caveats:
 protocol/   forced commit + action loop + tools + official judge (stdlib only)
 bench/      LongMemEval converter, haystack builder, benchmark runner
 recall/     reference port of the production retrieval gate (docs/RECALL.md)
+scripts/    publish a run, re-judge it, rebuild the result tables
 tests/      stdlib runner; a fake LLM over a real sqlite store, no network
-results/    RESULTS.md + per-question verdicts and summaries of published runs
+results/    RESULTS.md + published runs: complete rows, verdicts, summaries
 ```
 
 ## Quick start
@@ -83,10 +86,12 @@ curl -L -o longmemeval_s \
 python -m bench.prepare_longmemeval longmemeval_s data/
 # 3. -> haystack.db: FTS5 index + 768-d vectors, one document per session
 python -m bench.build_haystack data/sessions.jsonl haystack.db
-# 4. run
-python -m bench.run_bench haystack.db data/questions.jsonl results.jsonl \
+# 4. run — one directory per arm; the runner resumes its results.jsonl
+mkdir -p runs/flash_ladder
+python -m bench.run_bench haystack.db data/questions.jsonl runs/flash_ladder/results.jsonl \
     --tools ladder --judge official --workers 4 \
-    --summary summary.json --per-question per_question.csv
+    --summary runs/flash_ladder/summary.json \
+    --per-question runs/flash_ladder/per_question.csv
 ```
 
 - `--tools ladder` (default) runs phase 2 only on a refusal; `--tools always`
@@ -104,14 +109,44 @@ python -m bench.run_bench haystack.db data/questions.jsonl results.jsonl \
   (run two arms at a time); the in-run retry and one re-run brought both to
   zero.
 
+## Publishing a run
+
+A result belongs in `results/<date>/` only with its provenance, and no number
+is typed by hand:
+
+```bash
+# 1. checks, then copies. Refuses a run made by other code (the digest in
+#    summary.json must be this checkout's), error rows, files that disagree
+#    with each other, a credential-looking string, and a file already
+#    published under the same arm name.
+python scripts/publish_run.py runs/flash_ladder --arm flash_ladder --dest results/<date>
+# 2. cross-judge: the judge is one of the compared models, so re-judge the
+#    saved answers with the other one. The agent is not re-run; resumable.
+python scripts/rejudge.py runs/flash_ladder/results.jsonl data/questions.jsonl \
+    --judge-model glm-5.3-flash
+python scripts/publish_run.py runs/flash_ladder --arm flash_ladder \
+    --dest results/<date> --rejudge --overwrite
+# 3. rebuild every table of results/RESULTS.md from the published files
+python scripts/report_results.py results/<date> --questions data/questions.jsonl
+```
+
+`rows.<arm>.jsonl` is the complete row of every question (the model's answers,
+its queries, the ids it retrieved; no conversation text). That is what makes
+each figure of `RESULTS.md` re-countable from the repository alone — a test
+rebuilds the tables and fails if the document carries a line the script does
+not produce.
+
 ## Tests
 
 ```bash
-python tests/run_tests.py        # 55 tests, offline
+python tests/run_tests.py        # 77 tests, offline
 ```
 
 CI (`.github/workflows/ci.yml`): `compileall`, `ruff==0.17.6` and the suite on
-Python 3.12 / 3.13 / 3.14.
+Python 3.12 / 3.13 / 3.14. Twenty-two of the tests cover `scripts/` and the
+published artifacts: the tables of `results/RESULTS.md` are rebuilt from
+`results/`, and a test fails if the document carries a table line the script
+does not produce.
 
 ## Configuration (environment)
 

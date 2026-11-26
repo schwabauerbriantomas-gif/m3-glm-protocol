@@ -1,4 +1,7 @@
 *.db
 *.jsonl
+!results/**/rows.*.jsonl
+!results/**/rejudged.*.jsonl
+runs/
 __pycache__/
 .env
