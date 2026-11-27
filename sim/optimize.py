@@ -204,7 +204,7 @@ def parse_candidates(text: str, k: int) -> list[dict]:
     cands = [c for c in first_json(text).get("candidates") or [] if isinstance(c, dict)]
     out = []
     for i, c in enumerate(cands[:k], 1):
-        c.setdefault("id", i)
+        c["id"] = i  # sequential integers: the model's own ids ("3.5", duplicates) are not trusted
         c["env"] = {str(a): str(b) for a, b in (c.get("env") or {}).items()}
         c["patches"] = [p for p in (c.get("patches") or []) if isinstance(p, dict)]
         out.append(c)
@@ -287,6 +287,13 @@ def decide(results: list[tuple[dict, dict, dict]], alpha: float, replicas: dict 
                      "rollouts": best[1], "considered": considered}
 
 
+COMPACT_RETRY = (
+    "\n\nIMPORTANT: your previous reply was cut off before the JSON closed, so it was discarded. "
+    "Answer again with the same candidates, but compact: env knobs and unified diffs only; for a "
+    "file edit give just the changed function(s) as a diff, never the whole file; keep each "
+    "rationale under 60 words.")
+
+
 # ── main loop ────────────────────────────────────────────────────────────
 
 def main() -> int:
@@ -312,6 +319,7 @@ def main() -> int:
                          "every rollout and pooled p < alpha (0 disables)")
     ap.add_argument("--env", action="append", default=[], metavar="K=V",
                     help="initial knob override for H_0 (continue from an accepted harness)")
+    ap.add_argument("--max-tokens", type=int, default=16000, help="output budget of the proposer")
     args = ap.parse_args()
 
     run = Path(args.run_dir)
@@ -350,8 +358,20 @@ def main() -> int:
         if e.get("decision", {}).get("decision") == "accept":
             chosen = next(c for c in e["candidates"] if c["id"] == e["decision"]["chosen"])
             env_over.update(chosen["env"])
+
+    def latest_rows() -> Path | None:
+        """Rows of the latest evaluation of the harness the loop is standing on."""
+        if not ledger:
+            return None
+        e = ledger[-1]
+        if e.get("decision", {}).get("decision") == "accept":
+            return run / f"r{e['round']:02d}" / f"c{e['decision']['chosen']}" / "results.jsonl"
+        return run / f"r{e['round']:02d}" / "h" / "results.jsonl"
+
     prev_verdicts: dict[str, bool] | None = None
     prev_summary: dict = {}
+    if latest_rows() and latest_rows().exists():
+        prev_verdicts = verdicts(latest_rows())
 
     for t in range(start_round, args.rounds):
         rdir = run / f"r{t:02d}"
@@ -360,29 +380,46 @@ def main() -> int:
         if not harness_dir.exists():
             prev = run / f"harness_r{t - 1:02d}" if t else None
             snapshot(prev or ROOT, harness_dir)
-        # 1. evaluate H_t on the evolve set
-        hdir = rdir / "h"
-        if not (hdir / "results.jsonl").exists() or prev_verdicts is None:
-            run_bench(harness_dir, args.haystack, qfile, hdir, env_over, args.tools, args.workers,
-                      args.policy_model, args.judge_model)
-        prev_summary = json.loads((hdir / "summary.json").read_text(encoding="utf-8"))
-        prev_verdicts = verdicts(hdir / "results.jsonl")
-        counts = objective_counts(hdir / "results.jsonl")
-        packets = feedback_packets(hdir / "results.jsonl", questions, Path(args.sessions), split,
+        # 1. propose first, on the feedback of the latest evaluation of THIS harness: a failed
+        #    proposal must not cost an evaluation of H_t
+        feedback_rows = latest_rows() if t else None
+        if feedback_rows is None or not feedback_rows.exists():
+            hdir = rdir / "h"
+            if not ((hdir / "summary.json").exists() and prev_verdicts is not None):
+                run_bench(harness_dir, args.haystack, qfile, hdir, env_over, args.tools, args.workers,
+                          args.policy_model, args.judge_model)
+            feedback_rows = hdir / "results.jsonl"
+            prev_verdicts = verdicts(feedback_rows)
+        counts = objective_counts(feedback_rows)
+        packets = feedback_packets(feedback_rows, questions, Path(args.sessions), split,
                                    f"r{t:02d}", PACKETS_PER_ROUND, split["seed"] + t)
-        print(f"[r{t:02d}] harness: {prev_summary['correct']}/{prev_summary['judged']} correct "
-              f"on evolve; feedback {counts}", flush=True)
-
-        # 2. propose
         sim_text = memory.render(sim, args.condition)
         knobs = {**config.cfg(), **env_over}
         prompt = proposer_prompt(harness_dir, sim_text, history, counts, packets, args.k, knobs)
-        try:
-            candidates = parse_candidates(llm.chat(prompt, max_tokens=7000, temperature=0.2,
-                                                   thinking=False, model=args.optimizer_model), args.k)
-        except (llm.LLMError, ValueError) as e:
-            candidates = []
-            print(f"[r{t:02d}] proposer failed: {e}", flush=True)
+        candidates = []
+        for attempt, (budget, temp, extra) in enumerate(((args.max_tokens, 0.2, ""),
+                                                         (args.max_tokens, 0.0, COMPACT_RETRY),
+                                                         (7000, 0.0, COMPACT_RETRY)), 1):
+            try:
+                candidates = parse_candidates(llm.chat(prompt + extra, max_tokens=budget, temperature=temp,
+                                                       thinking=False, model=args.optimizer_model), args.k)
+                break
+            except (llm.LLMError, ValueError) as e:
+                print(f"[r{t:02d}] proposer failed (attempt {attempt}): {e}", flush=True)
+
+        # 2. evaluate H_t on the evolve set, in the same hour as its candidates
+        hdir = rdir / "h"
+        if candidates and not ((hdir / "summary.json").exists() and prev_verdicts is not None):
+            run_bench(harness_dir, args.haystack, qfile, hdir, env_over, args.tools, args.workers,
+                      args.policy_model, args.judge_model)
+            prev_verdicts = verdicts(hdir / "results.jsonl")
+        if not candidates:
+            prev_verdicts = verdicts(feedback_rows)
+        summary_rows = hdir if candidates and (hdir / "summary.json").exists() else feedback_rows
+        prev_summary = json.loads(summary_rows.with_name("summary.json").read_text(encoding="utf-8"))
+        print(f"[r{t:02d}] harness: {prev_summary['correct']}/{prev_summary['judged']} correct "
+              f"on evolve; feedback {counts}; {len(candidates)} candidates", flush=True)
+
         entry = {"round": t, "harness_score": prev_summary["correct"], "harness_judged": prev_summary["judged"],
                  "harness_code": prev_summary["config"].get("code"), "feedback": counts, "candidates": []}
 
