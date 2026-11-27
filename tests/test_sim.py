@@ -255,6 +255,8 @@ def test_paired_and_decide_accept_only_beyond_noise():
     assert chosen is None and decision["decision"] == "keep"  # the replica flips the sign
     assert optimize.decide([(strong, {"errors": 0}, roll)], 0.10, {}, require_replica=True)[0] is None
     assert optimize.decide([(strong, {"errors": 0}, p)], 0.10)[0] is strong  # replication not required
+    # the proposer's own ids are not trusted: sequential integers, always
+    assert [c["id"] for c in optimize.parse_candidates('{"candidates":[{"id":"3.5"},{"id":1}]}', 5)] == [1, 2]
     assert optimize.pooled_p(0, 0) == 1.0 and optimize.pooled_p(8, 1) == 10 / 512 and optimize.pooled_p(1, 8) > 0.99
 
 
@@ -262,7 +264,7 @@ def test_parse_candidates_and_screen():
     text = ('```json\n{"candidates": [{"id": 3, "root_cause": "EVIDENCE_TRUNCATED", "rationale": "r", '
             '"predicted": {"fixes_questions": 4}, "env": {"M3_BLOCK_MAX_CHARS": 800}, "patches": []}]}\n```')
     cands = optimize.parse_candidates(text, 5)
-    assert cands[0]["env"] == {"M3_BLOCK_MAX_CHARS": "800"} and cands[0]["id"] == 3
+    assert cands[0]["env"] == {"M3_BLOCK_MAX_CHARS": "800"} and cands[0]["id"] == 1  # sequential, not the model's "id": 3
     assert len(optimize.parse_candidates('{"candidates": [1, 2, {"id": 9}, {"id": 8}, {"id": 7}, {"id": 6}]}', 5)) == 4
     try:
         optimize.parse_candidates("no json", 5)
