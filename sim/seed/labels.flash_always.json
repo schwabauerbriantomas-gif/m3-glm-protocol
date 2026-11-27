@@ -1,0 +1,2956 @@
+{
+"arm": "flash_always",
+"labeler": "glm-5.4",
+"benchmark": "LongMemEval-S",
+"n": 99,
+"rows": [
+{
+"arm": "flash_always",
+"qid": "5d3d2817",
+"split": "evolve",
+"qtype": "single-session-user",
+"is_abs": false,
+"flags": {
+"recall": false,
+"gt_in_block": false,
+"gt_in_full": true,
+"gt_turn_index": 4,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "EVIDENCE_NOT_RETRIEVED",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "recall=false: the session stating 'Marketing specialist at a small startup' was never retrieved in phase 1 or phase 2; searches chased the wrong recruiter-session entity, so the model could not answer from context.",
+"proposed_edit": {
+"surface": "retrieval: query formulation / initial_k",
+"summary": "Broaden phase-1 query paraphrases (occupation/job/work history variants) and increase initial_k so the ground-truth session ranks into the context."
+},
+"expected_gain": 25
+}
+},
+{
+"arm": "flash_always",
+"qid": "3b6f954b",
+"split": "heldout",
+"qtype": "single-session-user",
+"is_abs": false,
+"flags": {
+"recall": false,
+"gt_in_block": false,
+"gt_in_full": true,
+"gt_turn_index": 8,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "EVIDENCE_NOT_RETRIEVED",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Session holding the study-abroad statement (turn 8) was never retrieved in phase 1 or 2 despite five rounds; model guessed Japan, then partially inferred Australia without the university.",
+"proposed_edit": {
+"surface": "retrieval: query formulation, search tools",
+"summary": "Broaden phase-2 query paraphrases (e.g., 'exchange/overseas study') and increase candidate pool so the session containing 'study abroad' at turn 8 is retrieved."
+},
+"expected_gain": 25
+}
+},
+{
+"arm": "flash_always",
+"qid": "ad7109d1",
+"split": "evolve",
+"qtype": "single-session-user",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": true,
+"gt_in_full": true,
+"gt_turn_index": 4,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": true,
+"label": {
+"cause": "WRONG_COMMITMENT",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "The answer statement (500 Mbps) was rendered in context (gt_in_block=true), but the model committed to 1 Gbps from a distractor, an outdated/wrong fact, despite escalation.",
+"proposed_edit": {
+"surface": "answer prompt",
+"summary": "Instruct model to ground final answer in the most recent explicit user statement matching the question, quoting the value; penalize picking conflicting speeds from other turns."
+},
+"expected_gain": 12
+},
+"label2": {
+"cause": "WRONG_COMMITMENT",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "The 500 Mbps statement was rendered in context (gt_in_block=true), yet the model committed to 1 Gbps, preferring a spurious/misread newer statement. Wrong definite answer despite visible evidence.",
+"proposed_edit": {
+"surface": "answer prompt",
+"summary": "Instruct the answer prompt to ground values only in explicitly quoted statements from the context and prefer the statement matching the question date; penalize unsupported upgrades."
+},
+"expected_gain": 20
+}
+},
+{
+"arm": "flash_always",
+"qid": "0862e8bf_abs",
+"split": "evolve",
+"qtype": "single-session-user",
+"is_abs": true,
+"flags": {
+"recall": false,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "ABSTAIN_MISSING",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Reference says hamster name absent; model knew this but protocol forced a definite commit, answering 'Luna' (the cat). No abstention path in ladder policy.",
+"proposed_edit": {
+"surface": "M3_LADDER_POLICY",
+"summary": "Allow a final 'not mentioned in memory' abstain option when phases 1-2 find no supporting evidence; never force an entity substitution on absence."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "15745da0_abs",
+"split": "evolve",
+"qtype": "single-session-user",
+"is_abs": true,
+"flags": {
+"recall": false,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "ABSTAIN_MISSING",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Reference is abs ('not mentioned'); harness forced a commit, conflating vintage cameras with vintage films even after 5 escalation rounds found nothing.",
+"proposed_edit": {
+"surface": "phase-1 prompt / ladder policy (M3_LADDER_POLICY)",
+"summary": "Add explicit abstain option: if no retrieved evidence directly addresses the question (even after escalation), answer that memory does not contain the information."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "19b5f2b3_abs",
+"split": "evolve",
+"qtype": "single-session-user",
+"is_abs": true,
+"flags": {
+"recall": false,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": true,
+"label": {
+"cause": "ABSTAIN_MISSING",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Reference says memory has no Korea duration; is_abs=true. Harness forced a definite '7 days' answer instead of stating the information is absent.",
+"proposed_edit": {
+"surface": "phase-1 prompt / ladder policy (M3_LADDER_POLICY)",
+"summary": "Allow/verify an explicit 'not mentioned in memory' response when searches find no evidence, instead of forcing a numeric commit."
+},
+"expected_gain": 25
+},
+"label2": {
+"cause": "ABSTAIN_MISSING",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Reference says Korea duration was never mentioned; harness had no abstain path, phase 1 and phase 2 both fabricated a definite duration from inference.",
+"proposed_edit": {
+"surface": "phase-1 prompt / ladder policy (M3_LADDER_POLICY)",
+"summary": "Add explicit 'not in memory' abstain option to phase-1 and phase-2 prompts; treat abs-question refusal as valid instead of forcing a committed answer."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "f4f1d8a4_abs",
+"split": "heldout",
+"qtype": "single-session-user",
+"is_abs": true,
+"flags": {
+"recall": false,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "ABSTAIN_MISSING",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Reference says memory lacks the info. Phase 1 correctly noted no dad gift, but forced ladder commit made the model fabricate the dress answer; escalation had no abstain option.",
+"proposed_edit": {
+"surface": "M3_LADDER_POLICY",
+"summary": "Allow phase-2 final answers to state the information is not in memory when searches find no evidence, instead of forcing a definite commit."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "gpt4_59c863d7",
+"split": "evolve",
+"qtype": "multi-session",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": true
+},
+"twice": false,
+"label": {
+"cause": "ESCALATION_REGRESSION",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Phase-1 answer was fully correct (5 kits). Escalation ran anyway and replaced it with an unresolved hedged reply that never answers.",
+"proposed_edit": {
+"surface": "ladder policy (commit vs keep-phase-1)",
+"summary": "Keep phase-1 answer when escalation produces no new contradicting evidence; require phase-2 output to be a definite answer or fall back to phase 1."
+},
+"expected_gain": 15
+}
+},
+{
+"arm": "flash_always",
+"qid": "3a704032",
+"split": "heldout",
+"qtype": "multi-session",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": true,
+"gt_turn_index": 1,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "ESCALATION_REGRESSION",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Phase 1 answer was correct (3 plants). Escalation round replaced it with unresolved search deliberation text, losing the correct commit.",
+"proposed_edit": {
+"surface": "ladder policy (commit vs keep-phase-1)",
+"summary": "Keep the phase-1 answer when escalation rounds produce no new contradicting evidence; require a concrete updated final answer to overwrite it."
+},
+"expected_gain": 8
+}
+},
+{
+"arm": "flash_always",
+"qid": "c4a1ceb8",
+"split": "evolve",
+"qtype": "multi-session",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": true,
+"gt_in_full": true,
+"gt_turn_index": 1,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "ESCALATION_REGRESSION",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Phase 1 correctly counted 3 citrus types and explicitly excluded grapefruit as a mere suggestion. Escalation searched obsessively for grapefruit and overwrote the correct commit with 4.",
+"proposed_edit": {
+"surface": "ladder policy (commit vs keep-phase-1)",
+"summary": "Add rule: only override phase-1 answer if phase-2 retrieves explicit new evidence contradicting it; suggestions/discussions the user never acted on do not count as usage."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "46a3abf7",
+"split": "evolve",
+"qtype": "multi-session",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": true,
+"gt_turn_index": 1,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "ESCALATION_REGRESSION",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Phase 1 correctly answered 3 tanks; escalation searched whether the 5-gallon was retired, found nothing, and overwrote with 2.",
+"proposed_edit": {
+"surface": "ladder policy (commit vs keep-phase-1)",
+"summary": "Keep phase-1 answer unless phase-2 retrieves explicit contradicting evidence; require retrieved evidence to overwrite a committed answer."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "gpt4_2f8be40d",
+"split": "evolve",
+"qtype": "multi-session",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": true
+},
+"twice": true,
+"label": {
+"cause": "WRONG_COMMITMENT",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Answer sessions retrieved and visible; model mis-aggregated, counting a sister's wedding (its own wedding context) and conflating events, committing to 5 instead of 3.",
+"proposed_edit": {
+"surface": "answer prompt",
+"summary": "Add prompt rule: only count weddings explicitly stated as attended by the user; exclude the user's own wedding planning and unconfirmed events; list each with source session before counting."
+},
+"expected_gain": 12
+},
+"label2": {
+"cause": "WRONG_COMMITMENT",
+"answer_equivalent": false,
+"derived_answer": true,
+"rationale": "Sessions retrieved, but model mis-aggregated: counted 5 weddings including dubious events (roommate's, sister's) instead of the three referenced couples; over-counting across sessions, not a retrieval failure.",
+"proposed_edit": {
+"surface": "answer prompt (aggregation instruction)",
+"summary": "Add prompt rule: for count questions, only count events with explicit, non-duplicated evidence; deduplicate by person/date and exclude events the user only mentioned planning."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "88432d0a",
+"split": "heldout",
+"qtype": "multi-session",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": true,
+"gt_turn_index": 1,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": true,
+"label": {
+"cause": "EVIDENCE_TRUNCATED",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Answer sessions retrieved but gt statements were cut out of the rendered window (gt_in_block=false, statement_in_context=false, 400-char per-turn cap), so the model over-counted non-bakes (6 vs 4).",
+"proposed_edit": {
+"surface": "context format: block_max_chars",
+"summary": "Raise per-turn character cap (block_max_chars from 400 to ~1500) and/or raise block_max_turns so the answer-bearing turn text is rendered."
+},
+"expected_gain": 12
+},
+"label2": {
+"cause": "EVIDENCE_TRUNCATED",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Answer sessions were retrieved but key statements were cut (gt_in_block=false, gt_in_full=true, 400-char turn cut); model over-counted non-bakes (chicken wings, duplicate items), giving 6 instead of 4.",
+"proposed_edit": {
+"surface": "context format: block_max_chars",
+"summary": "Raise block_max_chars (e.g., 400 -> 1500) and per-block turn coverage so answer-bearing turns like turn 1 are rendered intact."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "gpt4_7fce9456",
+"split": "evolve",
+"qtype": "multi-session",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": true
+},
+"twice": false,
+"label": {
+"cause": "ESCALATION_FAILED",
+"answer_equivalent": false,
+"derived_answer": true,
+"rationale": "Phase 1 counted 3 properties, missing the bungalow session; escalation ran one round but only issued an answer action without searching, so the missing evidence was never surfaced and the wrong count persisted.",
+"proposed_edit": {
+"surface": "phase-2 search query formulation",
+"summary": "Require at least one search action before phase 2 commits; on multi-session aggregation questions force queries for each candidate item (e.g., 'bungalow viewing')."
+},
+"expected_gain": 8
+}
+},
+{
+"arm": "flash_always",
+"qid": "2788b940",
+"split": "heldout",
+"qtype": "multi-session",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": true,
+"gt_in_full": true,
+"gt_turn_index": 1,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "ESCALATION_REGRESSION",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Phase 1 counted 5 classes (correct); after escalation, phase 2 overwrote it with 4 by mis-deduplicating Zumba classes despite evidence being visible in context.",
+"proposed_edit": {
+"surface": "ladder policy (commit vs keep-phase-1)",
+"summary": "In phase-2 answer selection, keep the phase-1 answer unless new retrieved evidence directly contradicts it; don't overwrite with a lower-confidence recount."
+},
+"expected_gain": 8
+}
+},
+{
+"arm": "flash_always",
+"qid": "60bf93ed",
+"split": "heldout",
+"qtype": "multi-session",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": true
+},
+"twice": true,
+"label": {
+"cause": "ESCALATION_FAILED",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Phase 1 committed to a guessed purchase date (4 days); escalation ran 5 rounds with near-duplicate lexical queries but never surfaced the purchase-date session, so the final answer stayed a guess (2 days).",
+"proposed_edit": {
+"surface": "phase-2 search query formulation / max rounds",
+"summary": "Diversify phase-2 queries (forbid near-duplicate retries, target specific attributes like 'ordered/bought date') so derived multi-session questions retrieve both date-bearing sessions."
+},
+"expected_gain": 12
+},
+"label2": {
+"cause": "WRONG_COMMITMENT",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Answer sessions retrieved; answer requires deriving purchase-to-delivery days from stated dates, but model fabricated an inferred purchase date and committed to 2 days (phase 1: 4 days) instead of 5.",
+"proposed_edit": {
+"surface": "answer prompt",
+"summary": "Instruct model to use only explicitly stated dates when computing derived answers and never invent dates; if a required date is absent, escalate search instead of guessing."
+},
+"expected_gain": 6
+}
+},
+{
+"arm": "flash_always",
+"qid": "gpt4_194be4b3",
+"split": "heldout",
+"qtype": "multi-session",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": true
+},
+"twice": true,
+"label": {
+"cause": "ESCALATION_REGRESSION",
+"answer_equivalent": false,
+"derived_answer": true,
+"rationale": "Phase 1 correctly answered 4 instruments; escalation searched for a completed drum-set sale, found none, but overwrote it claiming the drum set was sold.",
+"proposed_edit": {
+"surface": "ladder policy (commit vs keep-phase-1)",
+"summary": "Only overwrite phase-1 answer when phase 2 finds explicit evidence contradicting it; otherwise keep the phase-1 commit."
+},
+"expected_gain": 15
+},
+"label2": {
+"cause": "ESCALATION_REGRESSION",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Phase 1 answered 4 instruments correctly; phase 2 escalation over 5 rounds mis-inferred the drum set was sold and overwrote the correct answer with 3.",
+"proposed_edit": {
+"surface": "ladder policy (commit vs keep-phase-1)",
+"summary": "Require phase-2 to cite explicit evidence of a state change (e.g., completed sale) before overriding a confident phase-1 answer; otherwise keep phase-1."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "gpt4_e05b82a6",
+"split": "evolve",
+"qtype": "multi-session",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": true,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": true,
+"label": {
+"cause": "EVIDENCE_NOT_RETRIEVED",
+"answer_equivalent": false,
+"derived_answer": true,
+"rationale": "Model found 7 rides; reference is 10. A session holding ~3 more rides (e.g., the Universal/HHN visit it searched for) was never retrieved, despite 5 escalation rounds.",
+"proposed_edit": {
+"surface": "retrieval: query formulation, initial_k",
+"summary": "Increase initial_k and broaden phase-2 queries to enumerate all event sessions (search by each month/event rather than the word 'rollercoaster')."
+},
+"expected_gain": 6
+},
+"label2": {
+"cause": "EVIDENCE_NOT_RETRIEVED",
+"answer_equivalent": false,
+"derived_answer": true,
+"rationale": "Model counted 7 vs 10; a third session holding rollercoaster rides (likely Universal HHN, queried but never surfaced) was never retrieved, so aggregation was incomplete despite 5 escalation rounds.",
+"proposed_edit": {
+"surface": "retrieval: search query formulation / initial_k",
+"summary": "Broaden phase-2 query variants and increase retrieved session count per round so all sessions mentioning the target event/attribute are surfaced for aggregation questions."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "c2ac3c61",
+"split": "heldout",
+"qtype": "multi-session",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": true,
+"gt_in_full": true,
+"gt_turn_index": 1,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": true,
+"label": {
+"cause": "ESCALATION_REGRESSION",
+"answer_equivalent": false,
+"derived_answer": true,
+"rationale": "Phase 1 committed the correct aggregate (5). Escalation ran, second round emitted an unparsed 'answer' action and the final reply is an incomplete reasoning trace, overwriting the correct phase-1 answer.",
+"proposed_edit": {
+"surface": "ladder policy (commit vs keep-phase-1)",
+"summary": "Only replace the phase-1 answer when phase 2 yields a well-formed final answer; otherwise keep phase-1. Treat non-answer tool text as reasoning, not final output."
+},
+"expected_gain": 12
+},
+"label2": {
+"cause": "ESCALATION_REGRESSION",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Phase 1 correctly computed 5 with both statements in context. Escalation ran anyway and phase 2 replaced it with an unfinished reasoning trace, not an answer.",
+"proposed_edit": {
+"surface": "ladder policy (commit vs keep-phase-1)",
+"summary": "When phase 1 gives a confident numeric answer and phase 2 output is unfinished/non-answer, keep phase 1 answer instead of overwriting."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "gpt4_372c3eed",
+"split": "evolve",
+"qtype": "multi-session",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": true
+},
+"twice": false,
+"label": {
+"cause": "WRONG_COMMITMENT",
+"answer_equivalent": false,
+"derived_answer": true,
+"rationale": "Sessions with dates (high school 2010–2014, Bachelor's completed 2020) were retrieved and visible; model added stated durations (4+4) instead of computing the timeline 2010–2020=10, mis-aggregating a derived answer.",
+"proposed_edit": {
+"surface": "answer prompt",
+"summary": "Instruct model to compute durations from start/end dates on a timeline for derived aggregation questions, cross-checking stated durations against actual date ranges."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "88432d0a_abs",
+"split": "evolve",
+"qtype": "multi-session",
+"is_abs": true,
+"flags": {
+"recall": false,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "ABSTAIN_MISSING",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Reference says memory lacks the info; model forced a definite '0 times' instead of abstaining. Escalation ran and confirmed absence, yet protocol had no abstain output.",
+"proposed_edit": {
+"surface": "phase-1 prompt / ladder policy (M3_LADDER_POLICY)",
+"summary": "Add explicit abstain option: when searches confirm the target is never mentioned, reply 'information not enough' instead of committing a numeric answer."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "80ec1f4f_abs",
+"split": "heldout",
+"qtype": "multi-session",
+"is_abs": true,
+"flags": {
+"recall": false,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "JUDGE_FALSE_NEGATIVE",
+"answer_equivalent": true,
+"derived_answer": false,
+"rationale": "Reference is '0, no museums in December'; model answered zero museums/galleries in December with correct reasoning about other-month visits. Semantically equivalent, judged wrong.",
+"proposed_edit": {
+"surface": "none (evaluation)",
+"summary": "Fix judge to accept numeric-zero answers matching abstention-style references; no harness change needed."
+},
+"expected_gain": 0
+}
+},
+{
+"arm": "flash_always",
+"qid": "eeda8a6d_abs",
+"split": "evolve",
+"qtype": "multi-session",
+"is_abs": true,
+"flags": {
+"recall": false,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "ABSTAIN_MISSING",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Reference says memory lacks a 30-gallon tank; model searched, saw no 30-gallon mention, yet protocol forced a committed answer (16) with caveats instead of abstaining.",
+"proposed_edit": {
+"surface": "phase-1 prompt / ladder policy (M3_LADDER_POLICY)",
+"summary": "Allow an explicit 'not in memory' option when phase-2 searches find no support for the question's premise, instead of forcing a best-guess commit."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "60bf93ed_abs",
+"split": "evolve",
+"qtype": "multi-session",
+"is_abs": true,
+"flags": {
+"recall": false,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "ABSTAIN_MISSING",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "is_abs=true: no iPad case in memory. Harness escalated, found nothing, yet forced a definite fabricated answer (3 days) instead of abstaining; ladder policy lacks an abstain path after unsuccessful search.",
+"proposed_edit": {
+"surface": "ladder policy (M3_LADDER_POLICY)",
+"summary": "Allow phase 2 to answer 'not enough information' when all search rounds return no supporting evidence, instead of forcing a committed answer."
+},
+"expected_gain": 15
+}
+},
+{
+"arm": "flash_always",
+"qid": "edced276_abs",
+"split": "evolve",
+"qtype": "multi-session",
+"is_abs": true,
+"flags": {
+"recall": false,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "ABSTAIN_MISSING",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Reference says Seattle info is missing (unanswerable). Phase 1 forced a definite '10 days' instead of abstaining; the ladder had no way to state the memory lacks the answer.",
+"proposed_edit": {
+"surface": "phase-1 prompt / ladder policy (M3_LADDER_POLICY)",
+"summary": "Add an explicit abstain option: when one required item is absent from retrieved sessions, output 'not enough information' naming the missing part instead of committing."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "gpt4_372c3eed_abs",
+"split": "evolve",
+"qtype": "multi-session",
+"is_abs": true,
+"flags": {
+"recall": false,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "ABSTAIN_MISSING",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Reference says Master's duration is not in memory; harness forced a definite answer, assuming a typical 2-year Master's despite retrieved evidence showing the user was still considering programs.",
+"proposed_edit": {
+"surface": "phase-1 prompt / ladder policy (M3_LADDER_POLICY)",
+"summary": "Allow an explicit 'insufficient information' option in phase-1 and phase-2 prompts; forbid assuming unstated values and require abstention when a required component is missing."
+},
+"expected_gain": 18
+}
+},
+{
+"arm": "flash_always",
+"qid": "09d032c9",
+"split": "evolve",
+"qtype": "single-session-preference",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": true
+},
+"twice": false,
+"label": {
+"cause": "WRONG_COMMITMENT",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Answer session (power bank mention) was retrieved and shown, but model gave generic battery tips and even claimed no relevant memory existed, ignoring the preference context.",
+"proposed_edit": {
+"surface": "answer prompt",
+"summary": "Instruct model to scan all provided sessions for related prior mentions/preferences and tailor the answer to build on them instead of giving generic advice."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "38146c39",
+"split": "heldout",
+"qtype": "single-session-preference",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": true
+},
+"twice": false,
+"label": {
+"cause": "ESCALATION_REGRESSION",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Phase-1 answer correctly built on the user's turbinado experimentation; escalation searched five generic queries and replaced it with broader advice partly ignoring prior turbinado use.",
+"proposed_edit": {
+"surface": "ladder policy (commit vs keep-phase-1)",
+"summary": "Keep phase-1 answer when escalation retrieves no new sessions beyond those already cited in phase 1; only overwrite with strictly better-evidenced answers."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "d6233ab6",
+"split": "evolve",
+"qtype": "single-session-preference",
+"is_abs": false,
+"flags": {
+"recall": false,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": true
+},
+"twice": true,
+"label": {
+"cause": "EVIDENCE_NOT_RETRIEVED",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Session holding the high-school preference memories was never retrieved (recall=false); model said it had no relevant memories and gave generic advice, missing the personalized reference.",
+"proposed_edit": {
+"surface": "retrieval: initial_k, query formulation",
+"summary": "Broaden phase-1/2 query formulation (add paraphrase or topic keywords) and raise initial_k so preference/backstory sessions surface for vague nostalgic prompts."
+},
+"expected_gain": 15
+},
+"label2": {
+"cause": "EVIDENCE_NOT_RETRIEVED",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Answer session was never retrieved (recall=false); model said it had no relevant memories. Phase-2 search queries did not surface the high-school session.",
+"proposed_edit": {
+"surface": "retrieval: initial_k, embedding, query formulation",
+"summary": "Add attribute-oriented paraphrase queries (e.g., 'high school debate team AP courses') in phase 2 and raise initial_k to surface preference sessions."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "51c32626",
+"split": "heldout",
+"qtype": "multi-session",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": true,
+"gt_in_full": true,
+"gt_turn_index": 8,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "ESCALATION_REGRESSION",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Phase 1 committed the correct 'February 1st' from visible evidence; escalation ran 3 rounds and overwrote it with a hedged non-answer claiming the date wasn't recorded.",
+"proposed_edit": {
+"surface": "ladder policy (commit vs keep-phase-1)",
+"summary": "Keep phase-1 answer unless phase 2 finds explicit contradicting evidence; treat hedge/refusal-style phase-2 outputs as not replacing a confident phase-1 commit."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "ef66a6e5",
+"split": "evolve",
+"qtype": "multi-session",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": true,
+"gt_in_full": true,
+"gt_turn_index": 1,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "WRONG_COMMITMENT",
+"answer_equivalent": false,
+"derived_answer": true,
+"rationale": "Answer statements were in context (gt_in_block=true); model over-counted competitive sports (5 vs 2), mis-aggregating across sessions, counting sports the reference excludes.",
+"proposed_edit": {
+"surface": "answer prompt",
+"summary": "Instruct strict counting: only tally items whose competitive status is explicitly stated, exclude recreational/current play, and re-verify each counted item."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "9ee3ecd6",
+"split": "heldout",
+"qtype": "multi-session",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": true,
+"gt_in_full": true,
+"gt_turn_index": 1,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "WRONG_COMMITMENT",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Answer session was retrieved and rendered; turn 1 listed a skincare product redeemable for 100 points. Model committed to 300 points from a later session instead of the visible redemption value.",
+"proposed_edit": {
+"surface": "answer prompt",
+"summary": "Instruct the answer prompt to ground numeric redemption values in explicitly stated point prices from the context and prefer the minimum stated cost over aggregated loyalty totals."
+},
+"expected_gain": 8
+}
+},
+{
+"arm": "flash_always",
+"qid": "ba358f49",
+"split": "evolve",
+"qtype": "multi-session",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": true
+},
+"twice": false,
+"label": {
+"cause": "WRONG_COMMITMENT",
+"answer_equivalent": false,
+"derived_answer": true,
+"rationale": "Answer session retrieved; age had to be derived (birthday + wedding year). Model guessed mid-30s instead of computing exactly, committing to 34 vs reference 33.",
+"proposed_edit": {
+"surface": "answer prompt",
+"summary": "Add instruction: when deriving ages/dates, locate explicit birth year or age statements and compute arithmetically; never estimate from indirect cues like career stage."
+},
+"expected_gain": 6
+}
+},
+{
+"arm": "flash_always",
+"qid": "09ba9854",
+"split": "heldout",
+"qtype": "multi-session",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": true,
+"gt_turn_index": 7,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "EVIDENCE_TRUNCATED",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Answer session retrieved; the turn stating the $50 savings (turn 7) was cut by the 400-char per-turn limit, so the model invented its own fare math and got it wrong.",
+"proposed_edit": {
+"surface": "context format: block_max_chars",
+"summary": "Raise block_max_chars (e.g., 400 -> 1200) or truncate from the middle so the answer-bearing portion of each turn stays in the rendered window."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "d6062bb9",
+"split": "evolve",
+"qtype": "multi-session",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": true
+},
+"twice": false,
+"label": {
+"cause": "EVIDENCE_TRUNCATED",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Both answer sessions were retrieved, but the YouTube view count was cut by the 400-char per-turn truncation; model fabricated ~2,300 instead of summing real values.",
+"proposed_edit": {
+"surface": "context format: block_max_chars",
+"summary": "Raise per-turn character limit (e.g., 400 -> 1500) or preferentially keep user turns untruncated so facts late in a turn survive."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "c18a7dc8",
+"split": "heldout",
+"qtype": "multi-session",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": true,
+"gt_turn_index": 3,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": true,
+"label": {
+"cause": "EVIDENCE_TRUNCATED",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Answer session retrieved but gt statement at turn 3 was cut by per-turn 400-char limit; model guessed ages (5 vs 8 years) instead of reading the graduation year.",
+"proposed_edit": {
+"surface": "context format: block_max_chars",
+"summary": "Raise block_max_chars (e.g., 400→1200) or render middle turns fully so date/age statements survive the per-turn cut."
+},
+"expected_gain": 15
+},
+"label2": {
+"cause": "EVIDENCE_TRUNCATED",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Answer session was retrieved, but the graduation-year statement at turn 3 was cut by the 400-char per-turn cap, so both phases guessed ages instead of computing 7 years.",
+"proposed_edit": {
+"surface": "context format: block_max_chars",
+"summary": "Raise block_max_chars from 400 to ~1500 (or render full turns) so short factual statements past the first characters survive."
+},
+"expected_gain": 18
+}
+},
+{
+"arm": "flash_always",
+"qid": "8e91e7d9",
+"split": "evolve",
+"qtype": "multi-session",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": true,
+"gt_in_full": true,
+"gt_turn_index": 0,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "WRONG_COMMITMENT",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Answer session retrieved and answer statement rendered (gt_in_block=true), but model committed to 1 sibling from another session instead of aggregating to 4.",
+"proposed_edit": {
+"surface": "answer prompt (aggregation over all sessions)",
+"summary": "Instruct the model to scan every session in context and aggregate all sibling mentions before committing, ignoring partial single-session counts."
+},
+"expected_gain": 8
+}
+},
+{
+"arm": "flash_always",
+"qid": "21d02d0d",
+"split": "evolve",
+"qtype": "multi-session",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": true,
+"gt_in_full": true,
+"gt_turn_index": 1,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "WRONG_COMMITMENT",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Both answer sessions retrieved with statements in context; model counted only the March 26th 5K, ignoring the second missed fun run mentioned across sessions, committing to 1 instead of 2.",
+"proposed_edit": {
+"surface": "answer prompt",
+"summary": "Add instruction: for count questions, enumerate every matching event across ALL retrieved sessions before answering; never infer 'only one' from partial mention."
+},
+"expected_gain": 8
+}
+},
+{
+"arm": "flash_always",
+"qid": "2311e44b_abs",
+"split": "heldout",
+"qtype": "multi-session",
+"is_abs": true,
+"flags": {
+"recall": false,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "ABSTAIN_MISSING",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Reference says memory lacks the answer (is_abs=true). Model fabricated ~232 pages from external book length and inferred pace; protocol forced a commit instead of abstaining.",
+"proposed_edit": {
+"surface": "phase-1 prompt / ladder policy (M3_LADDER_POLICY)",
+"summary": "Add explicit abstain option in phase-1 and phase-2 prompts: if retrieved memory never states the requested fact, answer that information is insufficient instead of inferring."
+},
+"expected_gain": 25
+}
+},
+{
+"arm": "flash_always",
+"qid": "a96c20ee_abs",
+"split": "heldout",
+"qtype": "multi-session",
+"is_abs": true,
+"flags": {
+"recall": false,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "ABSTAIN_MISSING",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Reference says memory lacks the answer; harness forced a definite 'Harvard University' from a conference visit, never allowing an abstain despite no session mentioning an undergrad-course poster.",
+"proposed_edit": {
+"surface": "phase-1 prompt / ladder policy (M3_LADDER_POLICY)",
+"summary": "Allow an explicit 'information not provided' option in phase-1 and phase-2 prompts; instruct abstention when searches fail to confirm the queried attribute."
+},
+"expected_gain": 25
+}
+},
+{
+"arm": "flash_always",
+"qid": "09ba9854_abs",
+"split": "evolve",
+"qtype": "multi-session",
+"is_abs": true,
+"flags": {
+"recall": false,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "ABSTAIN_MISSING",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Reference says memory lacks the bus price; harness forced a definite savings estimate using outside knowledge instead of abstaining.",
+"proposed_edit": {
+"surface": "phase-1 prompt / ladder policy (M3_LADDER_POLICY)",
+"summary": "Allow an explicit 'not enough information' option when the needed fact is absent from retrieved sessions, without escalation overwriting it."
+},
+"expected_gain": 25
+}
+},
+{
+"arm": "flash_always",
+"qid": "71017276",
+"split": "heldout",
+"qtype": "temporal-reasoning",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": true,
+"gt_turn_index": 1,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "ESCALATION_REGRESSION",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Phase 1 correctly computed 4 weeks from the retrieved March 4 session; escalation ran 2 rounds and replaced it with '0 weeks', a wrong overwrite of a correct commit.",
+"proposed_edit": {
+"surface": "ladder policy (commit vs keep-phase-1)",
+"summary": "Keep phase-1 answer unless phase 2 finds new contradicting evidence; require explicit justification before overwriting a committed answer."
+},
+"expected_gain": 15
+}
+},
+{
+"arm": "flash_always",
+"qid": "0bc8ad92",
+"split": "heldout",
+"qtype": "temporal-reasoning",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": true,
+"gt_in_full": true,
+"gt_turn_index": 1,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "ESCALATION_REGRESSION",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Phase 1 answered correctly (5 months) from visible evidence; unnecessary escalation re-answered against the wrong reference date (Feb 18 session) and overwrote it with 4 months.",
+"proposed_edit": {
+"surface": "ladder policy (commit vs keep-phase-1)",
+"summary": "When phase 1 answer is confident and supported by retrieved evidence, keep it unless phase 2 surfaces contradicting evidence; don't overwrite with re-answers."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "af082822",
+"split": "heldout",
+"qtype": "temporal-reasoning",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": true,
+"gt_in_full": true,
+"gt_turn_index": 1,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "ESCALATION_REGRESSION",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Phase 1 correctly answered '2 weeks ago' from visible evidence; escalation round overwrote it with a hedged non-answer. Keep-phase-1 rule was missing.",
+"proposed_edit": {
+"surface": "ladder policy (commit vs keep-phase-1)",
+"summary": "When phase-1 answer is confident and evidence supports it, keep it unless phase-2 finds contradicting evidence."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "gpt4_b5700ca9",
+"split": "heldout",
+"qtype": "temporal-reasoning",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": true
+},
+"twice": false,
+"label": {
+"cause": "ESCALATION_REGRESSION",
+"answer_equivalent": false,
+"derived_answer": true,
+"rationale": "Phase 1 correctly answered 4 days; escalation ran one round, miscomputed the date difference as 0, and overwrote the correct commitment.",
+"proposed_edit": {
+"surface": "ladder policy (commit vs keep-phase-1)",
+"summary": "Keep phase-1 answer when phase-2 finds no new contradicting evidence; require explicit evidence to overwrite a correct committed answer."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "gpt4_1d80365e",
+"split": "heldout",
+"qtype": "temporal-reasoning",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": true
+},
+"twice": false,
+"label": {
+"cause": "ESCALATION_REGRESSION",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Phase 1 correctly derived 2 days from start/return sessions; escalation ran 3 rounds and the final output was a mid-loop search remark, replacing the correct committed answer.",
+"proposed_edit": {
+"surface": "ladder policy (commit vs keep-phase-1)",
+"summary": "Keep phase-1 answer unless phase 2 produces a definite final answer; discard interim search text and enforce commit on the last round."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "gpt4_6dc9b45b",
+"split": "heldout",
+"qtype": "temporal-reasoning",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": true
+},
+"twice": false,
+"label": {
+"cause": "ESCALATION_REGRESSION",
+"answer_equivalent": false,
+"derived_answer": true,
+"rationale": "Phase 1 correctly derived 'about 4 months ago'; escalation ran 2 rounds and replaced it with a hedged non-answer that never states the count.",
+"proposed_edit": {
+"surface": "ladder policy (commit vs keep-phase-1)",
+"summary": "Keep the phase-1 answer unless phase 2 yields concrete new evidence; reject hedged phase-2 answers that drop a previously committed value."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "gpt4_468eb063",
+"split": "heldout",
+"qtype": "temporal-reasoning",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": true
+},
+"twice": false,
+"label": {
+"cause": "ESCALATION_REGRESSION",
+"answer_equivalent": false,
+"derived_answer": true,
+"rationale": "Phase 1 answer '9 days ago' matches reference; escalation ran 3 rounds and overwrote it with an incorrect '7 days ago' derived from 'last week' wording.",
+"proposed_edit": {
+"surface": "ladder policy (commit vs keep-phase-1)",
+"summary": "Keep phase-1 answer unless phase 2 finds explicit contradicting evidence; require stronger justification before overwriting a confident phase-1 commit."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "370a8ff4",
+"split": "heldout",
+"qtype": "temporal-reasoning",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": true,
+"gt_in_full": true,
+"gt_turn_index": 3,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "WRONG_COMMITMENT",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Answer sessions were retrieved and rendered; model mis-dated the 10th jog (April 10 vs actual) and computed ~12 weeks instead of 15. Evidence visible, arithmetic/dating error.",
+"proposed_edit": {
+"surface": "answer prompt",
+"summary": "Instruct model to extract exact session dates from metadata and compute week differences step-by-step, verifying each date before answering temporal-reasoning questions."
+},
+"expected_gain": 8
+}
+},
+{
+"arm": "flash_always",
+"qid": "8077ef71",
+"split": "evolve",
+"qtype": "temporal-reasoning",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": true
+},
+"twice": false,
+"label": {
+"cause": "ESCALATION_REGRESSION",
+"answer_equivalent": false,
+"derived_answer": true,
+"rationale": "Phase 1 correctly computed 26 days; escalation ran one round and overwrote it with '0 days ago', misreading 'today' in the March 9 session as the current date.",
+"proposed_edit": {
+"surface": "ladder policy (commit vs keep-phase-1)",
+"summary": "In phase 2, keep the phase-1 answer unless new retrieved evidence explicitly contradicts it; instruct that 'today' in old sessions refers to that session's date."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "bcbe585f",
+"split": "heldout",
+"qtype": "temporal-reasoning",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": true,
+"gt_turn_index": 11,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "ESCALATION_REGRESSION",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Phase 1 correctly answered ~4 weeks from visible evidence. Escalation round misread 'same day' and overwrote with 0 weeks. Classic phase-2 regression replacing a correct forced commit.",
+"proposed_edit": {
+"surface": "ladder policy (commit vs keep-phase-1)",
+"summary": "In phase 2, keep phase-1 answer unless retrieved evidence directly contradicts it; require explicit contradiction check before overwriting a committed answer."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "5e1b23de",
+"split": "evolve",
+"qtype": "temporal-reasoning",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": true,
+"gt_in_full": true,
+"gt_turn_index": 1,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "ESCALATION_REGRESSION",
+"answer_equivalent": false,
+"derived_answer": true,
+"rationale": "Phase 1 answered correctly ('3 months ago'); escalation ran and replaced it with a wrong '0 months ago' answer anchored to the session date instead of the question date.",
+"proposed_edit": {
+"surface": "ladder policy (commit vs keep-phase-1)",
+"summary": "Keep the phase-1 answer unless phase 2 finds explicit contradicting evidence; require phase-2 answers to be checked against the question date before overwriting."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "gpt4_af6db32f",
+"split": "heldout",
+"qtype": "temporal-reasoning",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": true
+},
+"twice": false,
+"label": {
+"cause": "ESCALATION_REGRESSION",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Phase 1 correctly computed 17 days; escalation ran and overwrote it with '0 days ago', misreading 'today' in the Feb 12 session as the current date.",
+"proposed_edit": {
+"surface": "ladder policy (commit vs keep-phase-1)",
+"summary": "When phase-2 answer conflicts with a confident phase-1 answer and no new evidence contradicts it, keep the phase-1 answer instead of overwriting."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "gpt4_7ddcf75f",
+"split": "evolve",
+"qtype": "temporal-reasoning",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": true
+},
+"twice": true,
+"label": {
+"cause": "ESCALATION_REGRESSION",
+"answer_equivalent": false,
+"derived_answer": true,
+"rationale": "Phase 1 correctly derived '3 days ago'; escalation ran one round, answered from the session's own date, and overwrote the correct commit with '0 days ago'.",
+"proposed_edit": {
+"surface": "ladder policy (commit vs keep-phase-1)",
+"summary": "In phase 2, anchor 'days ago' to the query date and keep phase-1 answer unless new contradicting evidence is found."
+},
+"expected_gain": 5
+},
+"label2": {
+"cause": "ESCALATION_REGRESSION",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Phase 1 answer '3 days ago' matched the reference; escalation ran and overwrote it with a wrong '0 days ago' answer based on misreading the session date as today.",
+"proposed_edit": {
+"surface": "ladder policy (commit vs keep-phase-1)",
+"summary": "When phase-1 answer is confident and specific, keep it unless phase-2 finds contradicting evidence; don't overwrite with a restatement of session-relative dates."
+},
+"expected_gain": 8
+}
+},
+{
+"arm": "flash_always",
+"qid": "gpt4_a2d1d1f6",
+"split": "evolve",
+"qtype": "temporal-reasoning",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": true
+},
+"twice": false,
+"label": {
+"cause": "ESCALATION_REGRESSION",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Phase 1 correctly answered '3 days ago' from retrieved evidence; escalation ran, misread the harvest date as today, and overwrote the correct committed answer.",
+"proposed_edit": {
+"surface": "ladder policy (commit vs keep-phase-1)",
+"summary": "When phase 1 gives a confident specific answer consistent with context, keep it unless phase 2 finds contradicting evidence."
+},
+"expected_gain": 8
+}
+},
+{
+"arm": "flash_always",
+"qid": "gpt4_b0863698",
+"split": "evolve",
+"qtype": "temporal-reasoning",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": true
+},
+"twice": false,
+"label": {
+"cause": "ESCALATION_REGRESSION",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Phase 1 correctly answered 7 days ago; escalation ran one round and overwrote it with a wrong '0 days' answer relative to the session date instead of the query date.",
+"proposed_edit": {
+"surface": "ladder policy (commit vs keep-phase-1)",
+"summary": "Keep phase-1 answer unless phase-2 finds explicit contradicting evidence; instruct phase 2 to compute relative dates against the question date."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "gpt4_7bc6cf22",
+"split": "evolve",
+"qtype": "temporal-reasoning",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": true
+},
+"twice": false,
+"label": {
+"cause": "ESCALATION_REGRESSION",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Phase 1 correctly derived 12 days from the retrieved session; after escalation the phase-2 answer replaced it with a wrong 0-days answer.",
+"proposed_edit": {
+"surface": "ladder policy (commit vs keep-phase-1)",
+"summary": "When phase 1 already gives a confident answer, require phase 2 to cite new evidence before overriding; otherwise keep the phase-1 answer."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "2ebe6c92",
+"split": "heldout",
+"qtype": "temporal-reasoning",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": true,
+"gt_in_full": true,
+"gt_turn_index": 0,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "ESCALATION_REGRESSION",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Phase 1 answer was fully correct with the answer statement visible in context. Escalation ran, then the final answer became a non-committal meta statement, overwriting the correct phase-1 answer.",
+"proposed_edit": {
+"surface": "ladder policy (commit vs keep-phase-1)",
+"summary": "Keep the phase-1 answer unless phase 2 produces a definite, evidence-backed answer; if phase-2 output is not a committed answer, fall back to phase 1."
+},
+"expected_gain": 8
+}
+},
+{
+"arm": "flash_always",
+"qid": "gpt4_e061b84g",
+"split": "evolve",
+"qtype": "temporal-reasoning",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": true,
+"gt_in_full": true,
+"gt_turn_index": 0,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "ESCALATION_REGRESSION",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Phase 1 correctly answered the charity soccer tournament with evidence in context; escalation searched and overwrote it with the wrong Midsummer 5K Run.",
+"proposed_edit": {
+"surface": "ladder policy (commit vs keep-phase-1)",
+"summary": "Keep phase-1 answer unless phase-2 finds directly contradicting evidence with explicit timestamps; otherwise preserve the phase-1 commit."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "gpt4_59149c78",
+"split": "heldout",
+"qtype": "temporal-reasoning",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": true,
+"gt_turn_index": 6,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "EVIDENCE_TRUNCATED",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Answer session was retrieved but the turn stating the Metropolitan Museum of Art (turn 6) was cut from the rendered block; model committed to a MoMA tour from visible turns.",
+"proposed_edit": {
+"surface": "context format: block_max_chars",
+"summary": "Raise block_max_chars and/or ensure later turns (e.g., turn 6) are included instead of truncating mid-session; render all turns or head+tail sampling."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "gpt4_fa19884d",
+"split": "heldout",
+"qtype": "temporal-reasoning",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": true,
+"gt_in_full": true,
+"gt_turn_index": 10,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "ESCALATION_REGRESSION",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Phase 1 was correct (bluegrass band featuring a banjo player, matching gt). Escalation searched for a band name, never committed, and the final answer became a truncated 'let me search' reply, overwriting the correct phase-1 commit.",
+"proposed_edit": {
+"surface": "ladder policy (commit vs keep-phase-1)",
+"summary": "If phase 2 produces no new definite answer after its rounds, keep the phase-1 answer instead of emitting the last intermediate thought."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "eac54add",
+"split": "evolve",
+"qtype": "temporal-reasoning",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": true,
+"gt_in_full": true,
+"gt_turn_index": 0,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": true,
+"label": {
+"cause": "WRONG_COMMITMENT",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "The 'signed a contract with my first client' statement was rendered in context (gt_in_block=true), but the model committed to a website-launch milestone from another session instead.",
+"proposed_edit": {
+"surface": "answer prompt",
+"summary": "In phase-2 answer prompt, instruct the model to enumerate all candidate milestone statements from retrieved sessions and pick the one matching the question's time window before committing."
+},
+"expected_gain": 15
+},
+"label2": {
+"cause": "WRONG_COMMITMENT",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "The session stating 'signed a contract with my first client' was rendered (turn 0, in context), but the model committed to website launch from a different session and misdated it.",
+"proposed_edit": {
+"surface": "answer prompt",
+"summary": "In phase-2 answer prompt, require enumerating all candidate sessions with dates and selecting the milestone closest to the target date before committing."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "0bc8ad93",
+"split": "evolve",
+"qtype": "temporal-reasoning",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": true
+},
+"twice": false,
+"label": {
+"cause": "WRONG_COMMITMENT",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Answer session was retrieved and evidence present; model committed to an outdated October session (5 months before qdate) instead of resolving 'two months ago' (~Jan 2023), picking the wrong visit.",
+"proposed_edit": {
+"surface": "answer prompt (temporal reasoning)",
+"summary": "Add instruction to anchor relative time phrases to the question date and prefer the session matching that window over older mentions."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "gpt4_8279ba03",
+"split": "heldout",
+"qtype": "temporal-reasoning",
+"is_abs": false,
+"flags": {
+"recall": false,
+"gt_in_block": false,
+"gt_in_full": true,
+"gt_turn_index": 0,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "EVIDENCE_NOT_RETRIEVED",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "The session holding the smoker purchase was never retrieved in phase 1 or phase 2 (recall=false); all five escalation queries failed to surface it, so the model could not answer.",
+"proposed_edit": {
+"surface": "retrieval: query formulation / embedding",
+"summary": "Broaden phase-2 queries to generic purchase terms and synonyms (e.g., 'bought', 'ordered', item categories) instead of enumerated appliance guesses; raise initial_k."
+},
+"expected_gain": 15
+}
+},
+{
+"arm": "flash_always",
+"qid": "gpt4_68e94288",
+"split": "evolve",
+"qtype": "temporal-reasoning",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": true,
+"gt_in_full": true,
+"gt_turn_index": 0,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "ESCALATION_REGRESSION",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Phase 1 correctly answered #PlankChallenge from visible evidence. Escalation ran, picked the wrong session (vegan chili), and overwrote the correct answer.",
+"proposed_edit": {
+"surface": "ladder policy (commit vs keep-phase-1)",
+"summary": "Keep the phase-1 answer when phase 2 finds no stronger dated evidence; only overwrite if phase-2 answer is directly supported by retrieved turns."
+},
+"expected_gain": 8
+}
+},
+{
+"arm": "flash_always",
+"qid": "a3838d2b",
+"split": "heldout",
+"qtype": "temporal-reasoning",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": true,
+"gt_turn_index": 1,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "EVIDENCE_TRUNCATED",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Answer sessions were retrieved but gt_in_block=false with gt_in_full=true: the statement of the fourth event was cut by the 400-char per-turn cap, so the model counted only 3 events.",
+"proposed_edit": {
+"surface": "context format: block_max_chars",
+"summary": "Increase block_max_chars (e.g., 400 to 1200) or truncate middle-preserving so full user turns containing event statements are rendered."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "982b5123",
+"split": "evolve",
+"qtype": "temporal-reasoning",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": true
+},
+"twice": false,
+"label": {
+"cause": "WRONG_COMMITMENT",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Both answer sessions were retrieved and rendered; the model confused 'book three months in advance' with the booking date, ignoring the 'trip two months ago' session needed to derive five months.",
+"proposed_edit": {
+"surface": "answer prompt",
+"summary": "Add temporal-reasoning instructions: compute event dates from all retrieved sessions (e.g., booking = event date minus lead time) instead of quoting lead time as the answer."
+},
+"expected_gain": 6
+}
+},
+{
+"arm": "flash_always",
+"qid": "gpt4_cd90e484",
+"split": "evolve",
+"qtype": "temporal-reasoning",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": true
+},
+"twice": false,
+"label": {
+"cause": "WRONG_COMMITMENT",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "The goldfinch-sighting evidence was never rendered (gt_in_full=false), yet the model committed to a visible but irrelevant 'three weeks ago' binoculars fact instead of computing the interval or refusing.",
+"proposed_edit": {
+"surface": "answer prompt",
+"summary": "For temporal-reasoning questions, require the model to locate both event timestamps in context before committing; if the anchor event (goldfinch sighting) is absent, emit the refusal signature to trigger escalation."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "gpt4_70e84552_abs",
+"split": "evolve",
+"qtype": "temporal-reasoning",
+"is_abs": true,
+"flags": {
+"recall": false,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": true,
+"label": {
+"cause": "ABSTAIN_MISSING",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Reference says the cow purchase from Peter is absent from memory; no session contains it. The model was forced to commit and answered 'fixing the fence' instead of stating insufficient information.",
+"proposed_edit": {
+"surface": "phase-1 prompt / ladder policy (M3_LADDER_POLICY)",
+"summary": "Add an explicit abstain instruction and 'insufficient information' output option when only some compared events are attested in retrieved context."
+},
+"expected_gain": 12
+},
+"label2": {
+"cause": "ABSTAIN_MISSING",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Reference says memory lacks the cow-purchase info; model forced a definite ordering instead of abstaining. Escalation confirmed no purchase record yet protocol committed anyway.",
+"proposed_edit": {
+"surface": "ladder policy (M3_LADDER_POLICY)",
+"summary": "Allow an explicit 'insufficient information' option in phase-1 and phase-2 prompts when only one side of a comparison is attested."
+},
+"expected_gain": 20
+}
+},
+{
+"arm": "flash_always",
+"qid": "gpt4_93159ced_abs",
+"split": "heldout",
+"qtype": "temporal-reasoning",
+"is_abs": true,
+"flags": {
+"recall": false,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "ABSTAIN_MISSING",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Reference says user never started at Google; no session supports it. Model forced a definite computed answer instead of abstaining, even after escalation found nothing.",
+"proposed_edit": {
+"surface": "phase-1 prompt / ladder policy (M3_LADDER_POLICY)",
+"summary": "Add an explicit abstain option: when retrieved context contradicts or lacks the question premise (e.g., no Google job), output 'not enough information' instead of committing."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "c8090214_abs",
+"split": "heldout",
+"qtype": "temporal-reasoning",
+"is_abs": true,
+"flags": {
+"recall": false,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "ABSTAIN_MISSING",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Reference says memory lacks iPad purchase info. Phase 1 fabricated '7 days' from iPhone data; the ladder policy forced a definite answer instead of allowing abstention.",
+"proposed_edit": {
+"surface": "M3_LADDER_POLICY",
+"summary": "Allow phase-1/phase-2 responses to state the memory does not contain the required fact, and accept that as a valid final answer instead of forcing a commit."
+},
+"expected_gain": 15
+}
+},
+{
+"arm": "flash_always",
+"qid": "gpt4_c27434e8_abs",
+"split": "heldout",
+"qtype": "temporal-reasoning",
+"is_abs": true,
+"flags": {
+"recall": false,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "ABSTAIN_MISSING",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Reference says memory lacks the Porsche start date; model noticed missing Porsche info but protocol forced a definite answer instead of abstaining.",
+"proposed_edit": {
+"surface": "phase-1 prompt / ladder policy (M3_LADDER_POLICY)",
+"summary": "Allow an explicit 'insufficient information' option in the answer prompt and ladder policy when a required fact is missing from retrieved memory."
+},
+"expected_gain": 30
+}
+},
+{
+"arm": "flash_always",
+"qid": "6a1eabeb",
+"split": "evolve",
+"qtype": "knowledge-update",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": true
+},
+"twice": false,
+"label": {
+"cause": "ESCALATION_REGRESSION",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Phase 1 correctly answered 25:50 from the visible evidence; the escalation round overwrote it with the outdated 27:12, misreading the knowledge update.",
+"proposed_edit": {
+"surface": "ladder policy (commit vs keep-phase-1)",
+"summary": "When phase-1 answer is supported by retrieved evidence, require phase-2 to cite contradicting explicit evidence before overwriting; otherwise keep phase-1."
+},
+"expected_gain": 8
+}
+},
+{
+"arm": "flash_always",
+"qid": "945e3d21",
+"split": "evolve",
+"qtype": "knowledge-update",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": true,
+"gt_turn_index": 2,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "EVIDENCE_TRUNCATED",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Answer session retrieved but gt statement at turn 2 was cut by block_max_chars=400; model committed to an outdated twice-a-week fact visible in the rendered portion.",
+"proposed_edit": {
+"surface": "context format: block_max_chars",
+"summary": "Increase per-turn character cut (block_max_chars) or preferentially render turns with query-relevant keywords so answer statements fit in the window."
+},
+"expected_gain": 15
+}
+},
+{
+"arm": "flash_always",
+"qid": "f9e8c073",
+"split": "heldout",
+"qtype": "knowledge-update",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": true,
+"gt_turn_index": 6,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "EVIDENCE_TRUNCATED",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Answer session retrieved but the gt statement at turn 6 was cut from the rendered block (gt_in_block=false, gt_in_full=true); model saw only an older partial mention and answered three.",
+"proposed_edit": {
+"surface": "context format: block_max_turns/chars, max_prompt_chars",
+"summary": "Raise block_max_chars and render the full answer session (all turns) instead of a truncated window, so later turns containing the fact survive."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "e66b632c",
+"split": "heldout",
+"qtype": "knowledge-update",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": true,
+"gt_turn_index": 2,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "EVIDENCE_TRUNCATED",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Answer session retrieved and gt is at turn 2, but the 400-char per-turn cut removed the statement (gt_in_block=false, gt_in_full=true); model guessed a wrong time.",
+"proposed_edit": {
+"surface": "block_max_chars",
+"summary": "Raise block_max_chars from 400 to ~1500, or wrap around the matched turn, so the retrieved turn containing the answer statement is fully rendered."
+},
+"expected_gain": 25
+}
+},
+{
+"arm": "flash_always",
+"qid": "0977f2af",
+"split": "evolve",
+"qtype": "knowledge-update",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": true,
+"gt_turn_index": 2,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "EVIDENCE_TRUNCATED",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Answer session retrieved; gt statement at turn 2 exists in full session but was cut from the rendered block (per-turn 400-char truncation), so model saw only Air Fryer mention and denied any prior gadget.",
+"proposed_edit": {
+"surface": "context format: block_max_chars",
+"summary": "Raise block_max_chars (e.g., 400→1200) so the tail of long turns containing the answer statement is rendered instead of truncated."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "6aeb4375_abs",
+"split": "heldout",
+"qtype": "knowledge-update",
+"is_abs": true,
+"flags": {
+"recall": false,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "ABSTAIN_MISSING",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Reference says memory lacks the answer; harness forced a definite '0' answer instead of abstaining. Escalation ran but the defect is forced commitment on unanswerable questions.",
+"proposed_edit": {
+"surface": "phase-1 prompt / ladder policy (M3_LADDER_POLICY)",
+"summary": "Allow an explicit 'not enough information' option in phase-1 and phase-2 prompts; do not force a numeric commit when evidence is absent."
+},
+"expected_gain": 25
+}
+},
+{
+"arm": "flash_always",
+"qid": "031748ae_abs",
+"split": "heldout",
+"qtype": "knowledge-update",
+"is_abs": true,
+"flags": {
+"recall": false,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "ABSTAIN_MISSING",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Reference is abstention: memory never mentions starting a Software Engineer Manager role. Harness forced a definite team-size answer from adjacent Senior Software Engineer sessions instead of abstaining.",
+"proposed_edit": {
+"surface": "phase-1 prompt / ladder policy (M3_LADDER_POLICY)",
+"summary": "Add explicit abstain option: if the question's premise (role/event) is not supported by retrieved memory, answer that information is insufficient instead of committing."
+},
+"expected_gain": 15
+}
+},
+{
+"arm": "flash_always",
+"qid": "2698e78f_abs",
+"split": "evolve",
+"qtype": "knowledge-update",
+"is_abs": true,
+"flags": {
+"recall": false,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": true,
+"label": {
+"cause": "ABSTAIN_MISSING",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Reference says memory lacks Dr. Johnson info; harness forced a definite biweekly answer (hallucinated from Dr. Smith sessions) instead of abstaining.",
+"proposed_edit": {
+"surface": "phase-1 prompt / ladder policy (M3_LADDER_POLICY)",
+"summary": "Add explicit abstain option in phase-1 prompt and ladder policy: if entity never appears after searches, output 'not enough information' instead of committing."
+},
+"expected_gain": 12
+},
+"label2": {
+"cause": "ABSTAIN_MISSING",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Reference says memory lacks Dr. Johnson info. Escalation searched, found nothing, then forced a definite biweekly answer by conflating Dr. Smith; protocol had no abstain output.",
+"proposed_edit": {
+"surface": "ladder policy (M3_LADDER_POLICY)",
+"summary": "Let escalation end in an explicit 'not enough information / not in memory' answer when searches return no supporting evidence, instead of forcing a definite commit."
+},
+"expected_gain": 30
+}
+},
+{
+"arm": "flash_always",
+"qid": "2133c1b5_abs",
+"split": "heldout",
+"qtype": "knowledge-update",
+"is_abs": true,
+"flags": {
+"recall": false,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "ABSTAIN_MISSING",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Reference is abstention (user lives in Harajuku, not Shinjuku). Model forced to commit and answered '7 months'; protocol offered no way to flag the premise mismatch.",
+"proposed_edit": {
+"surface": "phase-1 prompt / ladder policy (M3_LADDER_POLICY)",
+"summary": "Add abstention option: if the question's premise contradicts retrieved memories (e.g., wrong location/entity), reply that memory lacks the answer instead of committing."
+},
+"expected_gain": 15
+}
+},
+{
+"arm": "flash_always",
+"qid": "0ddfec37_abs",
+"split": "evolve",
+"qtype": "knowledge-update",
+"is_abs": true,
+"flags": {
+"recall": false,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "ABSTAIN_MISSING",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Reference says memory lacks football info; only baseball counts exist. Phase 1 and escalation both committed to a definite number instead of abstaining.",
+"proposed_edit": {
+"surface": "phase-1 prompt / ladder policy (M3_LADDER_POLICY)",
+"summary": "Add explicit abstain option: instruct model to answer 'information not enough' when retrieved sessions mention a different entity (e.g., baseball vs football); keep abstention through escalation."
+},
+"expected_gain": 15
+}
+},
+{
+"arm": "flash_always",
+"qid": "f523d9fe",
+"split": "heldout",
+"qtype": "single-session-assistant",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": true,
+"gt_turn_index": 14,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "EVIDENCE_TRUNCATED",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Answer session was retrieved but gt turn 14 was cut (block_max_turns=14); the model committed to The Blacklist from visible turns.",
+"proposed_edit": {
+"surface": "context format: block_max_turns",
+"summary": "Increase block_max_turns (e.g., to 20+) or render middle turns so late-session statements are not truncated."
+},
+"expected_gain": 15
+}
+},
+{
+"arm": "flash_always",
+"qid": "51b23612",
+"split": "evolve",
+"qtype": "single-session-assistant",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": true,
+"gt_turn_index": 1,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "EVIDENCE_TRUNCATED",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Answer session retrieved (recall=true, gt_in_full=true, gt_in_block=false); the assistant turn listing Nu, Pogodi! was cut off by block_max_chars=400, so the model saw only the first two examples and denied the cartoon.",
+"proposed_edit": {
+"surface": "context format: block_max_chars / full_max_chars",
+"summary": "Raise per-turn character budget (e.g., block_max_chars 400→2000) or prioritize rendering full assistant turns from the answer session so mid-turn facts survive truncation."
+},
+"expected_gain": 25
+}
+},
+{
+"arm": "flash_always",
+"qid": "c7cf7dfd",
+"split": "evolve",
+"qtype": "single-session-assistant",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": true,
+"gt_turn_index": 7,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "EVIDENCE_TRUNCATED",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Session retrieved and turn 7 within turn limit, but per-turn 400-char cut clipped the assistant list before the 'Nostalgia' mention; model committed to the visible Fabriclore instead.",
+"proposed_edit": {
+"surface": "context format: block_max_chars",
+"summary": "Raise block_max_chars (e.g., 400 -> 1200) or truncate head+tail so the rest of assistant turns containing later list items stays in the window."
+},
+"expected_gain": 25
+}
+},
+{
+"arm": "flash_always",
+"qid": "778164c6",
+"split": "heldout",
+"qtype": "single-session-assistant",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": true,
+"gt_turn_index": 3,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "EVIDENCE_TRUNCATED",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Answer session retrieved and answer turn (index 3) within turn limit, but per-turn 400-char cut removed the 'Grilled Snapper with Mango Salsa' statement; model committed to Escovitch from truncated text.",
+"proposed_edit": {
+"surface": "context format: block_max_chars",
+"summary": "Raise block_max_chars (e.g., 400 to 1200) or truncate from the middle so the turn's tail containing the recommendation is rendered."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "118b2229",
+"split": "heldout",
+"qtype": "single-session-user",
+"is_abs": false,
+"flags": {
+"recall": false,
+"gt_in_block": false,
+"gt_in_full": true,
+"gt_turn_index": 8,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "EVIDENCE_NOT_RETRIEVED",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "recall=false: the session holding the 45-minute answer never reached context; model fabricated estimates (30 min, 30-60 min) from schedule fragments; lexical escalation queries never surfaced it.",
+"proposed_edit": {
+"surface": "retrieval: query formulation / search tools",
+"summary": "Improve phase-1/2 query formulation to retrieve the turn stating commute duration (e.g., embed full session, expand lex query with duration terms)."
+},
+"expected_gain": 15
+}
+},
+{
+"arm": "flash_always",
+"qid": "bc8a6e93_abs",
+"split": "heldout",
+"qtype": "single-session-user",
+"is_abs": true,
+"flags": {
+"recall": false,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": true,
+"label": {
+"cause": "ABSTAIN_MISSING",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "is_abs=true: reference says memory lacks uncle's birthday info. Model extrapolated from niece's party and committed, even after 5 escalation rounds found nothing.",
+"proposed_edit": {
+"surface": "ladder policy (M3_LADDER_POLICY)",
+"summary": "Allow abstention when escalation searches return no direct evidence; instruct phase 2 to answer 'not mentioned' instead of inferring from related entities."
+},
+"expected_gain": 12
+},
+"label2": {
+"cause": "ABSTAIN_MISSING",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "is_abs=true: memory lacks uncle's birthday info. Harness forced a commit, inferring lemon blueberry cake from niece's party; even 5 escalation rounds couldn't allow abstention.",
+"proposed_edit": {
+"surface": "phase-1 prompt / ladder policy (M3_LADDER_POLICY)",
+"summary": "Add explicit abstain option in phase-1 prompt and ladder policy: when searches find no matching fact after escalation, answer that memory lacks the information."
+},
+"expected_gain": 18
+}
+},
+{
+"arm": "flash_always",
+"qid": "29f2956b_abs",
+"split": "evolve",
+"qtype": "single-session-user",
+"is_abs": true,
+"flags": {
+"recall": false,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "ABSTAIN_MISSING",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Reference says memory lacks violin info (is_abs=true); model forced to commit, transferring guitar's 30 minutes to violin despite acknowledging no violin data.",
+"proposed_edit": {
+"surface": "phase-1 prompt / ladder policy (M3_LADDER_POLICY)",
+"summary": "Add an explicit abstain option instructing the model to answer 'not mentioned' when only a different entity/activity is documented, and never transfer facts across entities."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "0a995998",
+"split": "evolve",
+"qtype": "multi-session",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": true,
+"gt_in_full": true,
+"gt_turn_index": 1,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "WRONG_COMMITMENT",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Flags say the ground-truth statement was in the rendered context (gt_in_block=true, derived=false), yet phase 1 and the escalation round committed to a count of 2 instead of 3, missing one pickup/return item.",
+"proposed_edit": {
+"surface": "answer prompt",
+"summary": "Add an instruction to enumerate every pending pickup/return item from each retrieved session before giving a count, double-checking multi-session aggregation."
+},
+"expected_gain": 8
+}
+},
+{
+"arm": "flash_always",
+"qid": "6d550036",
+"split": "heldout",
+"qtype": "multi-session",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": true,
+"gt_turn_index": 1,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "EVIDENCE_TRUNCATED",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Answer session retrieved but gt statement at turn 1 was cut by block_max_chars=400 (gt_in_full=true, gt_in_block=false), so the model miscounted and answered 3 instead of 2.",
+"proposed_edit": {
+"surface": "context format: block_max_chars",
+"summary": "Raise per-turn character cap (e.g., 400→1200) or prioritize user turns fully so answer-bearing statements are not truncated."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "7024f17c",
+"split": "heldout",
+"qtype": "multi-session",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": true
+},
+"twice": false,
+"label": {
+"cause": "WRONG_COMMITMENT",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "The 30-minute jog on Saturday May 20 was visible in retrieved context, but the model excluded it via a wrong week-window calculation and committed to 0 hours instead of 0.5.",
+"proposed_edit": {
+"surface": "answer prompt",
+"summary": "Instruct model to resolve 'last week' relative to the question date and include boundary days when aggregating durations from visible workout records."
+},
+"expected_gain": 6
+}
+},
+{
+"arm": "flash_always",
+"qid": "gpt4_731e37d7",
+"split": "heldout",
+"qtype": "multi-session",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": true
+},
+"twice": false,
+"label": {
+"cause": "EVIDENCE_TRUNCATED",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Retrieval succeeded (recall=true) but the answer-bearing turns were cut out of the rendered window (gt_in_full=true, gt_in_block=false); model aggregated only visible costs ($500+$200) and missed the missing $20.",
+"proposed_edit": {
+"surface": "context format: block_max_chars / block_max_turns",
+"summary": "Raise per-turn character cap (400) and turn cap, or prioritize rendering user turns fully, so cost statements in long sessions survive truncation."
+},
+"expected_gain": 15
+}
+},
+{
+"arm": "flash_always",
+"qid": "4f54b7c9",
+"split": "evolve",
+"qtype": "multi-session",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": true,
+"gt_turn_index": 1,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "WRONG_COMMITMENT",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Answer session retrieved and statements rendered; model mis-aggregated, counting the armchair as family-acquired, yielding 6 instead of reference 5.",
+"proposed_edit": {
+"surface": "answer prompt",
+"summary": "Instruct the model to count only items explicitly stated as inherited from or given by family members, excluding items of unstated origin."
+},
+"expected_gain": 8
+}
+},
+{
+"arm": "flash_always",
+"qid": "ba358f49_abs",
+"split": "evolve",
+"qtype": "multi-session",
+"is_abs": true,
+"flags": {
+"recall": false,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "ABSTAIN_MISSING",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Reference says memory lacks the answer (is_abs). Phase 1 forced a speculative 'about 33' and escalation doubled down instead of allowing abstention. No way to express unanswerability.",
+"proposed_edit": {
+"surface": "phase-1 prompt / ladder policy (M3_LADDER_POLICY)",
+"summary": "Allow an explicit 'not enough information' option in the phase-1 and phase-2 prompts; instruct the model to abstain when evidence is missing rather than forcing a best guess."
+},
+"expected_gain": 20
+}
+},
+{
+"arm": "flash_always",
+"qid": "b46e15ed",
+"split": "evolve",
+"qtype": "temporal-reasoning",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": true,
+"gt_in_full": true,
+"gt_turn_index": 1,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "WRONG_COMMITMENT",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Evidence retrieved and visible (recall=true, gt_in_block=true), but model anchored on March 19 event instead of the two consecutive-day charity events ~2 months prior, mis-aggregating sessions despite 5 escalation rounds.",
+"proposed_edit": {
+"surface": "answer prompt",
+"summary": "Instruct model to enumerate all sessions matching the question's criteria with dates before computing time deltas, and verify the consecutive-day pair explicitly."
+},
+"expected_gain": 8
+}
+},
+{
+"arm": "flash_always",
+"qid": "gpt4_7f6b06db",
+"split": "heldout",
+"qtype": "temporal-reasoning",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": true
+},
+"twice": true,
+"label": {
+"cause": "WRONG_COMMITMENT",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Answer sessions were retrieved and evidence visible, but model mis-aggregated trip chronology across sessions, hallucinating a Japan trip and omitting the Muir Woods hike instead of ordering from stated return dates.",
+"proposed_edit": {
+"surface": "answer prompt",
+"summary": "For temporal-ordering questions, instruct the model to extract each event's explicit date cues (e.g., 'got back today' + session date) before ordering, and only include trips with dated evidence."
+},
+"expected_gain": 8
+},
+"label2": {
+"cause": "WRONG_COMMITMENT",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Answer sessions were retrieved but the model mis-aggregated across sessions: it listed the Japan trip instead of the Muir Woods hike and misordered trips, committing to entities not supported by the rendered context.",
+"proposed_edit": {
+"surface": "answer prompt",
+"summary": "Instruct the model to only include trips explicitly stated as taken in retrieved sessions, exclude planned ones, and order by stated completion dates."
+},
+"expected_gain": 8
+}
+},
+{
+"arm": "flash_always",
+"qid": "gpt4_8279ba02",
+"split": "heldout",
+"qtype": "temporal-reasoning",
+"is_abs": false,
+"flags": {
+"recall": true,
+"gt_in_block": false,
+"gt_in_full": false,
+"gt_turn_index": null,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": true
+},
+"twice": false,
+"label": {
+"cause": "ESCALATION_REGRESSION",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Phase 1 gave the correct '10 days ago' from the visible smoker session; escalation ran and overwrote it with a hedged, wrong final answer.",
+"proposed_edit": {
+"surface": "ladder policy (commit vs keep-phase-1)",
+"summary": "Keep the phase-1 answer when phase-2 output is hedged or does not improve with new evidence."
+},
+"expected_gain": 12
+}
+},
+{
+"arm": "flash_always",
+"qid": "gpt4_4929293b",
+"split": "heldout",
+"qtype": "temporal-reasoning",
+"is_abs": false,
+"flags": {
+"recall": false,
+"gt_in_block": false,
+"gt_in_full": true,
+"gt_turn_index": 6,
+"block_max_turns": 14,
+"block_max_chars": 400,
+"derived": false
+},
+"twice": false,
+"label": {
+"cause": "EVIDENCE_NOT_RETRIEVED",
+"answer_equivalent": false,
+"derived_answer": false,
+"rationale": "Session holding 'cousin's wedding' was never retrieved (recall=false); model answered from another session's event. Escalation queried with empty string, so retrieval was the failure point.",
+"proposed_edit": {
+"surface": "retrieval: query formulation",
+"summary": "Improve phase-1/phase-2 query formulation: embed question text (avoid empty queries), raise initial_k, and add date-anchored query variants for 'a week ago' temporal questions."
+},
+"expected_gain": 25
+}
+}
+]
+}
