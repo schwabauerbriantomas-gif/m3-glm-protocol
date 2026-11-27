@@ -416,7 +416,9 @@ def main() -> int:
         if not candidates:
             prev_verdicts = verdicts(feedback_rows)
         summary_rows = hdir if candidates and (hdir / "summary.json").exists() else feedback_rows
-        prev_summary = json.loads(summary_rows.with_name("summary.json").read_text(encoding="utf-8"))
+        summary_path = (summary_rows / "summary.json") if summary_rows.is_dir() \
+            else summary_rows.with_name("summary.json")
+        prev_summary = json.loads(summary_path.read_text(encoding="utf-8"))
         print(f"[r{t:02d}] harness: {prev_summary['correct']}/{prev_summary['judged']} correct "
               f"on evolve; feedback {counts}; {len(candidates)} candidates", flush=True)
 
