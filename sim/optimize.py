@@ -283,7 +283,8 @@ def decide(results: list[tuple[dict, dict, dict]], alpha: float, replicas: dict 
         return None, {"decision": "keep", "reason": "no candidate beat the harness beyond noise",
                       "considered": considered}
     best = max(passing, key=lambda s: (s[2]["net"], -s[2]["p_one_sided"]))
-    return best[0], {"decision": "accept", "paired": best[2], "rollouts": best[1], "considered": considered}
+    return best[0], {"decision": "accept", "chosen": best[0]["id"], "paired": best[2],
+                     "rollouts": best[1], "considered": considered}
 
 
 # ── main loop ────────────────────────────────────────────────────────────
@@ -344,6 +345,11 @@ def main() -> int:
         if k not in KNOBS:
             raise SystemExit(f"unknown knob in --env: {k}")
         env_over[k] = v
+    # a resumed run continues from the harness the ledger accepted, not from H_0
+    for e in ledger:
+        if e.get("decision", {}).get("decision") == "accept":
+            chosen = next(c for c in e["candidates"] if c["id"] == e["decision"]["chosen"])
+            env_over.update(chosen["env"])
     prev_verdicts: dict[str, bool] | None = None
     prev_summary: dict = {}
 
