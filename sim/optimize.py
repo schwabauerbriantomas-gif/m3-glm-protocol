@@ -31,6 +31,7 @@ from protocol import config, llm
 from scripts import stats
 from sim import build_error_packets as bep
 from sim import memory
+from sim.jsonreply import first_json
 
 ROOT = Path(__file__).resolve().parent.parent
 HARNESS_FILES = ("protocol/config.py", "protocol/prompts.py", "protocol/actions.py",
@@ -44,7 +45,7 @@ CANDIDATE_JSON = (
     '"cites_sim_entry": "<root cause of a SIM entry, or null>", "rationale": "<= 60 words", '
     '"predicted": {"fixes_questions": <int>, "risk": "<= 25 words"}, '
     '"env": {"M3_BLOCK_MAX_CHARS": "800"}, '
-    '"patches": [{"file": "protocol/agent.py", "diff": "<unified diff that git apply accepts>"}], '
+    '"patches": [{"file": "protocol/prompts.py", "content": "<complete new file>"}], '
     '"benchmark_specific": false}]}')
 
 
@@ -66,6 +67,15 @@ def apply_candidate(base: Path, cand: dict, workdir: Path) -> tuple[bool, str]:
         target = patch.get("file", "")
         if not target.startswith("protocol/") or not target.endswith(".py"):
             return False, f"patch outside protocol/: {target!r}"
+        if "content" in patch:  # complete replacement of the file
+            content = str(patch["content"])
+            dest = workdir / target
+            if not dest.exists():
+                return False, f"{target} does not exist in the harness"
+            if content == dest.read_text(encoding="utf-8"):
+                return False, f"{target}: content identical to the current file"
+            dest.write_text(content, encoding="utf-8")
+            continue
         diff = patch.get("diff", "")
         if not diff.strip():
             return False, f"empty diff for {target}"
@@ -177,19 +187,17 @@ def proposer_prompt(harness_dir: Path, sim_text: str, history: list[dict], count
         f"Propose {k} candidate edits. Rules:\n"
         "- Each candidate addresses ONE root cause and cites the SIM entry it continues, or "
         "names a new one. Use what earlier attempts observed.\n"
-        "- Prefer the smallest general change: a knob value (env) or a unified diff to one "
-        "protocol/*.py file that `git apply` accepts. Never hardcode answers, question ids or "
-        "benchmark text: the selector rejects benchmark-specific edits.\n"
+        "- Prefer the smallest general change: a knob value (env). For code, give the COMPLETE "
+        "new file in patches[].content (one protocol/*.py file per patch); unified diffs with "
+        "wrong hunk counts are rejected before execution. Never hardcode answers, question ids "
+        "or benchmark text: the selector rejects benchmark-specific edits.\n"
         "- Predict concretely how many of the evolve questions the edit fixes, and name its "
         "main regression risk.\n"
         f"- Reply with ONE JSON object only: {CANDIDATE_JSON}")
 
 
 def parse_candidates(text: str, k: int) -> list[dict]:
-    start, end = text.find("{"), text.rfind("}")
-    if start < 0 or end <= start:
-        raise ValueError(f"no JSON object in reply: {text[:120]!r}")
-    cands = [c for c in json.loads(text[start:end + 1]).get("candidates") or [] if isinstance(c, dict)]
+    cands = [c for c in first_json(text).get("candidates") or [] if isinstance(c, dict)]
     out = []
     for i, c in enumerate(cands[:k], 1):
         c.setdefault("id", i)
@@ -213,10 +221,10 @@ def screen_prompt(cand: dict, sim_text: str) -> str:
 
 
 def parse_screen(text: str) -> tuple[bool, str]:
-    start, end = text.find("{"), text.rfind("}")
-    if start < 0 or end <= start:
-        return False, f"unparseable screen: {text[:80]!r}"
-    d = json.loads(text[start:end + 1])
+    try:
+        d = first_json(text)
+    except ValueError as e:
+        return False, f"unparseable screen: {e}"
     return bool(d.get("accept")), str(d.get("reason", ""))[:300]
 
 
@@ -322,7 +330,7 @@ def main() -> int:
         knobs = {**config.cfg(), **env_over}
         prompt = proposer_prompt(harness_dir, sim_text, history, counts, packets, args.k, knobs)
         try:
-            candidates = parse_candidates(llm.chat(prompt, max_tokens=3000, temperature=0.2,
+            candidates = parse_candidates(llm.chat(prompt, max_tokens=7000, temperature=0.2,
                                                    thinking=False, model=args.optimizer_model), args.k)
         except (llm.LLMError, ValueError) as e:
             candidates = []
