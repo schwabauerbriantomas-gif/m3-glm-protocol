@@ -1,0 +1,739 @@
+{
+ "version": 1,
+ "reference": "arXiv:2611.18856",
+ "split": "split_v1.json",
+ "split_sha_note": "evidence is evolve-set only; held-out labels never enter the seed",
+ "labeler": "glm-5.4, one call per packet, closed taxonomy (sim/taxonomy.py)",
+ "entries": [
+  {
+   "root_cause": "ABSTAIN_MISSING",
+   "title": "Forced commit on an unanswerable question",
+   "definition": "The reference says the memory does not contain the answer; the protocol has no way to say so and produced a definite answer.",
+   "surface": "phase-1 prompt / ladder policy (M3_LADDER_POLICY)",
+   "evidence_evolve": {
+    "flash_always": {
+     "n": 14,
+     "qids": [
+      "0862e8bf_abs",
+      "09ba9854_abs",
+      "0ddfec37_abs",
+      "15745da0_abs",
+      "19b5f2b3_abs",
+      "2698e78f_abs",
+      "29f2956b_abs",
+      "60bf93ed_abs",
+      "88432d0a_abs",
+      "ba358f49_abs",
+      "edced276_abs",
+      "eeda8a6d_abs",
+      "gpt4_372c3eed_abs",
+      "gpt4_70e84552_abs"
+     ]
+    },
+    "flash_ladder": {
+     "n": 15,
+     "qids": [
+      "0862e8bf_abs",
+      "09ba9854_abs",
+      "0ddfec37_abs",
+      "15745da0_abs",
+      "19b5f2b3_abs",
+      "29f2956b_abs",
+      "60bf93ed_abs",
+      "88432d0a_abs",
+      "ba358f49_abs",
+      "e5ba910e_abs",
+      "edced276_abs",
+      "eeda8a6d_abs",
+      "gpt4_372c3eed_abs",
+      "gpt4_70e84552_abs",
+      "gpt4_fe651585_abs"
+     ]
+    },
+    "g54_always": {
+     "n": 10,
+     "qids": [
+      "09ba9854_abs",
+      "0ddfec37_abs",
+      "60bf93ed_abs",
+      "6456829e_abs",
+      "e5ba910e_abs",
+      "edced276_abs",
+      "eeda8a6d_abs",
+      "gpt4_372c3eed_abs",
+      "gpt4_70e84552_abs",
+      "gpt4_fe651585_abs"
+     ]
+    },
+    "g54_ladder": {
+     "n": 9,
+     "qids": [
+      "09ba9854_abs",
+      "0ddfec37_abs",
+      "88432d0a_abs",
+      "ba358f49_abs",
+      "edced276_abs",
+      "eeda8a6d_abs",
+      "gpt4_372c3eed_abs",
+      "gpt4_70e84552_abs",
+      "gpt4_fe651585_abs"
+     ]
+    }
+   },
+   "observed_outcome": {
+    "flash_always": "14 failed of 50 evolve errors (5.6 % of the 250)",
+    "flash_ladder": "15 failed of 53 evolve errors (6.0 % of the 250)",
+    "g54_always": "10 failed of 49 evolve errors (4.0 % of the 250)",
+    "g54_ladder": "9 failed of 49 evolve errors (3.6 % of the 250)"
+   },
+   "labeler_prior": {
+    "median_expected_gain_of_500": 15,
+    "n_labels": 89,
+    "proposed_surfaces": [
+     [
+      "phase-1 prompt / ladder policy (M3_LADDER_POLICY)",
+      76
+     ],
+     [
+      "ladder policy (M3_LADDER_POLICY)",
+      8
+     ],
+     [
+      "M3_LADDER_POLICY",
+      4
+     ]
+    ]
+   },
+   "provenance": {
+    "benchmark": "LongMemEval-S",
+    "run": "2026-11-26",
+    "policy_arms": [
+     "flash_always",
+     "flash_ladder",
+     "g54_always",
+     "g54_ladder"
+    ],
+    "code_digests": [
+     "4421f9338b01"
+    ],
+    "harness": "seed (no edits yet)"
+   },
+   "attempts": [
+    {
+     "modification": "{\"env\": {}, \"patches\": [{\"file\": \"protocol/prompts.py\", \"content\": \"\\\"\\\"\\\"Prompts.\\n\\nACTION_PROMPT and FINAL_PROMPT are this protocol's own text. They adapt ideas\\nfrom the M3-Agent paper (ByteDance-Seed/M3-Agent, mmagent/prompts.py,\\nApache-2.0, arXiv 2508.09736) — chiefly the forced-commit rule (\\\"the answer\\nmust be definite… do not refuse\\\") — but they are NOT verbatim copies of the\\npaper's prompts. Whatever is measured in results/RESULTS.md was measured with\\nthe exact text in this file.\\n\\nThe judge templates are LongMemEval's official ones, one per question type,\\ncarried over from the runner used for the first measurements (2026-11-22).\\n\\\"\\\"\\\"\\n\\nACTION_PROMPT = \\\"\\\"\\\"You are an agent answering a question about a long chat history using tools.\\n\\nTools:\\n- [Search] <keywords> — semantic search over the memory bank; retrieves up to 3 related sessions.\\n- [Lex] <words> — exact keyword search (names, dates, product names, numbers); retrieves up to 3 sessions containing those words.\\n- [Full] <session id> — retrieve the COMPLETE content of a session already listed below (use it if a SESSION block looks truncated for what you need).\\n- [Answer] <answer> — give the final answer.\\n\\nFirst think briefly (2-3 sentences) about what is known and what is missing. Then output exactly ONE action on its own line. Keyword queries must be compact (max 12 words) and must NOT repeat earlier queries — vary the angle. For \\\"when did X happen\\\" questions, search the specific event plus date words.\\n\\nYou have {rounds_left} rounds left.\\n\\nQuestion: {question}\\n\\nKnowledge:\\n{knowledge}\\n\\nOutput:\\\"\\\"\\\"\\n\\n# Forced commit, with one narrow escape hatch: if the asked-for entity/item\\n# never appears at all in the context (the context talks about a DIFFERENT\\n# entity), the model must say the information was not mentioned, rather than\\n# substitute the nearest neighbor (cat name for hamster, baseball for football).\\nFINAL_PROMPT = \\\"\\\"\\\"Based on all the information provided, answer the question. If multiple pieces of information are relevant, synthesize them into one clear, definitive answer. Resolve any minor contradictions in favor of the most specific, most recent statement.\\n\\nYour final answer must be definite and specific — even if the information is partial or ambiguous, you must infer the most reasonable, most likely answer from the context. Do not refuse to answer just because the answer requires inference, aggregation across sessions, or date arithmetic; you must include concrete details (names, dates, numbers) wherever the context supports them.\\n\\nONE exception: first check that the specific thing the question asks about (the named person, item, animal, activity, or property) is actually mentioned anywhere in the information below. If the information only mentions a different or similar thing (e.g. the question asks about X and the context only ever discusses Y), answer that the information provided is not enough, and state what the context does mention instead. Never silently substitute a similar-sounding entity.\\n\\nQuestion asked on {qdate}: {question}\\n\\nInformation:\\n{information}\\n\\nOutput your final answer now:\\\"\\\"\\\"\\n\\n# ── Judge ─────────────────────────────────────────────────────────────────\\n# `official` (default): LongMemEval's per-type templates. `generic`: a cheaper\\n# one-shot entailment check — measured as more lenient than the official one\\n# (see results/RESULTS.md), kept for relative comparisons only.\\nJUDGE_PROMPT = \\\"\\\"\\\"You are evaluating whether a reference answer can be logically inferred from a response, both about the same conversation.\\n\\nQuestion type: {qtype}\\nQuestion: {question}\\nReference answer: {answer}\\nResponse: {response}\\n\\nIf the response contains the key facts of the reference answer (or they can be logically inferred from it), answer Yes. If it contradicts them, omits the key facts, or answers a different question, answer No.\\n\\nAnswer with exactly one word, Yes or No.\\\"\\\"\\\"\\n\\n_JUDGE_COMM",
+     "rationale": "14/43 evolve failures are unanswerable questions answered with confident fabrications. Amend FINAL_PROMPT: if the context does not contain the asked-for fact (e.g. different entity/item named), say so explicitly instead of committing. Kept minimal so answerable questions still force-commit.",
+     "predicted": {
+      "fixes_questions": 9,
+      "risk": "Loosened commit rule may let the model refuse on answerable-but-hard questions, converting wrong answers into refusals that also fail."
+     },
+     "observed": {
+      "score": 213,
+      "gained": 16,
+      "lost": 10,
+      "delta_pp": 2.4,
+      "p_one_sided": 0.1635,
+      "pooled": {
+       "gained": 32,
+       "lost": 21,
+       "net": 11,
+       "n_rollouts": 2,
+       "delta_pp_mean": 2.2,
+       "all_positive": true,
+       "p_one_sided": 0.0845
+      },
+      "rollouts": [
+       {
+        "n_common": 250,
+        "gained": 16,
+        "lost": 10,
+        "delta_pp": 2.4,
+        "ci95": [
+         -1.6,
+         6.4
+        ],
+        "p_one_sided": 0.1635
+       },
+       {
+        "n_common": 250,
+        "gained": 16,
+        "lost": 11,
+        "delta_pp": 2.0,
+        "ci95": [
+         -2.07,
+         6.07
+        ],
+        "p_one_sided": 0.221
+       }
+      ]
+     },
+     "provenance": {
+      "benchmark": "LongMemEval-S evolve",
+      "policy": "glm-5.3-flash",
+      "round": 0,
+      "code": "89a7ca0c5b58"
+     }
+    }
+   ]
+  },
+  {
+   "root_cause": "EVIDENCE_NOT_RETRIEVED",
+   "title": "Answer session never reached the context",
+   "definition": "None of the sessions that hold the answer were retrieved in phase 1 or phase 2, so the model could not have answered from the context.",
+   "surface": "retrieval: initial_k, embedding, query formulation, search tools",
+   "evidence_evolve": {
+    "flash_always": {
+     "n": 3,
+     "qids": [
+      "5d3d2817",
+      "d6233ab6",
+      "gpt4_e05b82a6"
+     ]
+    },
+    "flash_ladder": {
+     "n": 4,
+     "qids": [
+      "5025383b",
+      "5d3d2817",
+      "ba358f49",
+      "d6233ab6"
+     ]
+    },
+    "g54_always": {
+     "n": 2,
+     "qids": [
+      "5d3d2817",
+      "d6233ab6"
+     ]
+    },
+    "g54_ladder": {
+     "n": 4,
+     "qids": [
+      "5025383b",
+      "5d3d2817",
+      "ba358f49",
+      "d6233ab6"
+     ]
+    }
+   },
+   "observed_outcome": {
+    "flash_always": "3 failed of 50 evolve errors (1.2 % of the 250)",
+    "flash_ladder": "4 failed of 53 evolve errors (1.6 % of the 250)",
+    "g54_always": "2 failed of 49 evolve errors (0.8 % of the 250)",
+    "g54_ladder": "4 failed of 49 evolve errors (1.6 % of the 250)"
+   },
+   "labeler_prior": {
+    "median_expected_gain_of_500": 25.0,
+    "n_labels": 36,
+    "proposed_surfaces": [
+     [
+      "retrieval: initial_k / query formulation",
+      10
+     ],
+     [
+      "retrieval: query formulation",
+      6
+     ],
+     [
+      "retrieval: query formulation / embedding",
+      5
+     ]
+    ]
+   },
+   "provenance": {
+    "benchmark": "LongMemEval-S",
+    "run": "2026-11-26",
+    "policy_arms": [
+     "flash_always",
+     "flash_ladder",
+     "g54_always",
+     "g54_ladder"
+    ],
+    "code_digests": [
+     "4421f9338b01"
+    ],
+    "harness": "seed (no edits yet)"
+   },
+   "attempts": []
+  },
+  {
+   "root_cause": "EVIDENCE_TRUNCATED",
+   "title": "Answer session retrieved, answer statement cut out",
+   "definition": "The answer session was in the context, but the turn or the characters that state the answer were beyond what the harness rendered (first-N turns, per-turn cut, prompt cap).",
+   "surface": "context format: block_max_turns/chars, max_prompt_chars, full_max_chars",
+   "evidence_evolve": {
+    "flash_always": {
+     "n": 5,
+     "qids": [
+      "0977f2af",
+      "51b23612",
+      "945e3d21",
+      "c7cf7dfd",
+      "d6062bb9"
+     ]
+    },
+    "flash_ladder": {
+     "n": 18,
+     "qids": [
+      "195a1a1b",
+      "352ab8bd",
+      "46a3abf7",
+      "4f54b7c9",
+      "51b23612",
+      "70b3e69b",
+      "7a8d0b71",
+      "8752c811",
+      "89527b6b",
+      "8cf51dda",
+      "945e3d21",
+      "a40e080f",
+      "c7cf7dfd",
+      "d6062bb9",
+      "d905b33f",
+      "dc439ea3",
+      "gpt4_cd90e484",
+      "gpt4_e05b82a6"
+     ]
+    },
+    "g54_always": {
+     "n": 6,
+     "qids": [
+      "195a1a1b",
+      "4f54b7c9",
+      "51b23612",
+      "89527b6b",
+      "945e3d21",
+      "c7cf7dfd"
+     ]
+    },
+    "g54_ladder": {
+     "n": 19,
+     "qids": [
+      "0977f2af",
+      "1568498a",
+      "2e6d26dc",
+      "352ab8bd",
+      "46a3abf7",
+      "4f54b7c9",
+      "51b23612",
+      "5809eb10",
+      "70b3e69b",
+      "7a8d0b71",
+      "8752c811",
+      "89527b6b",
+      "945e3d21",
+      "a40e080f",
+      "bf659f65",
+      "c7cf7dfd",
+      "d6062bb9",
+      "dc439ea3",
+      "gpt4_e05b82a6"
+     ]
+    }
+   },
+   "observed_outcome": {
+    "flash_always": "5 failed of 50 evolve errors (2.0 % of the 250)",
+    "flash_ladder": "18 failed of 53 evolve errors (7.2 % of the 250)",
+    "g54_always": "6 failed of 49 evolve errors (2.4 % of the 250)",
+    "g54_ladder": "19 failed of 49 evolve errors (7.6 % of the 250)"
+   },
+   "labeler_prior": {
+    "median_expected_gain_of_500": 12,
+    "n_labels": 107,
+    "proposed_surfaces": [
+     [
+      "context format: block_max_chars",
+      65
+     ],
+     [
+      "context format: block_max_chars / block_max_turns",
+      6
+     ],
+     [
+      "context format: block_max_turns/chars",
+      6
+     ]
+    ]
+   },
+   "provenance": {
+    "benchmark": "LongMemEval-S",
+    "run": "2026-11-26",
+    "policy_arms": [
+     "flash_always",
+     "flash_ladder",
+     "g54_always",
+     "g54_ladder"
+    ],
+    "code_digests": [
+     "4421f9338b01"
+    ],
+    "harness": "seed (no edits yet)"
+   },
+   "attempts": [
+    {
+     "modification": "env M3_BLOCK_MAX_CHARS=800, M3_BLOCK_MAX_TURNS=16 (code unchanged, 4421f9338b01)",
+     "rationale": "Blanket block enlargement so the answer statement stays inside the rendered window of the first-N turns.",
+     "predicted": {
+      "fixes_questions": 2,
+      "source": "proposer, pilot r00 candidate 1 (knobs 700x22)",
+      "risk": "Larger blocks may crowd out later sessions under the prompt cap, and add latency per phase-1 call."
+     },
+     "observed": {
+      "same_day_paired": {
+       "x": 192,
+       "y": 202,
+       "gained": 25,
+       "lost": 15,
+       "delta_pp": 4.0,
+       "ci95": [
+        -0.96,
+        8.96
+       ],
+       "p_one_sided": 0.0769
+      },
+      "consistent_4_cells": {
+       "gained": 10,
+       "lost": 3
+      },
+      "truncation_errors_fixed": "9/18 in both rollouts (noise fixed 2)",
+      "volatile_questions": 46,
+      "prompt_tokens": "+13% per question",
+      "verdict": "passes the selector rule on the same-day pair (p1<0.10); held-out NOT read"
+     },
+     "provenance": {
+      "benchmark": "LongMemEval-S evolve (250)",
+      "policy": "glm-5.3-flash ladder, judge glm-5.4",
+      "round": 1,
+      "code": "4421f9338b01",
+      "rollouts": "B 27-nov, B2 27-nov replica; A published 26-nov, A2 baseline replica 27-nov"
+     }
+    },
+    {
+     "modification": "{\"env\": {\"M3_BLOCK_MAX_CHARS\": \"800\", \"M3_BLOCK_MAX_TURNS\": \"16\", \"M3_FULL_MAX_CHARS\": \"24000\"}, \"patches\": []}",
+     "rationale": "Keep the accepted 800x16 blocks and raise the [Full] cap from 16k to 24k so escalated sessions render whole instead of re-truncating; earlier failures (1568498a chess turn 19, 8752c811 list item 27) sat beyond 16k.",
+     "predicted": {
+      "fixes_questions": 4,
+      "risk": "Larger [Full] blocks crowd the 24k prompt cap, truncating other sessions' knowledge; latency up on escalations."
+     },
+     "observed": {
+      "score": 214,
+      "gained": 13,
+      "lost": 6,
+      "delta_pp": 2.8,
+      "p_one_sided": 0.0835,
+      "pooled": {
+       "gained": 31,
+       "lost": 13,
+       "net": 18,
+       "n_rollouts": 2,
+       "delta_pp_mean": 3.6,
+       "all_positive": true,
+       "p_one_sided": 0.0048
+      },
+      "rollouts": [
+       {
+        "n_common": 250,
+        "gained": 13,
+        "lost": 6,
+        "delta_pp": 2.8,
+        "ci95": [
+         -0.62,
+         6.22
+        ],
+        "p_one_sided": 0.0835
+       },
+       {
+        "n_common": 250,
+        "gained": 18,
+        "lost": 7,
+        "delta_pp": 4.4,
+        "ci95": [
+         0.48,
+         8.32
+        ],
+        "p_one_sided": 0.0216
+       }
+      ]
+     },
+     "provenance": {
+      "benchmark": "LongMemEval-S evolve",
+      "policy": "glm-5.3-flash",
+      "round": 2,
+      "code": "89a7ca0c5b58"
+     }
+    }
+   ]
+  },
+  {
+   "root_cause": "WRONG_COMMITMENT",
+   "title": "Answer visible in the context, wrong definite answer",
+   "definition": "The statement holding the answer was rendered; the model still committed to another entity, date, value, or an outdated fact, or mis-aggregated across sessions.",
+   "surface": "answer prompt, reasoning mode, commit budget",
+   "evidence_evolve": {
+    "flash_always": {
+     "n": 15,
+     "qids": [
+      "09d032c9",
+      "0a995998",
+      "0bc8ad93",
+      "21d02d0d",
+      "4f54b7c9",
+      "8e91e7d9",
+      "982b5123",
+      "ad7109d1",
+      "b46e15ed",
+      "ba358f49",
+      "eac54add",
+      "ef66a6e5",
+      "gpt4_2f8be40d",
+      "gpt4_372c3eed",
+      "gpt4_cd90e484"
+     ]
+    },
+    "flash_ladder": {
+     "n": 16,
+     "qids": [
+      "0a995998",
+      "21d02d0d",
+      "618f13b2",
+      "830ce83f",
+      "8e91e7d9",
+      "92a0aa75",
+      "982b5123",
+      "9a707b81",
+      "eac54adc",
+      "ef66a6e5",
+      "gpt4_2f8be40d",
+      "gpt4_372c3eed",
+      "gpt4_7fce9456",
+      "gpt4_d6585ce8",
+      "gpt4_e414231f",
+      "gpt4_f2262a51"
+     ]
+    },
+    "g54_always": {
+     "n": 9,
+     "qids": [
+      "09d032c9",
+      "0a995998",
+      "830ce83f",
+      "8e91e7d9",
+      "ad7109d1",
+      "b46e15ed",
+      "gpt4_2f8be40d",
+      "gpt4_372c3eed",
+      "gpt4_cd90e484"
+     ]
+    },
+    "g54_ladder": {
+     "n": 15,
+     "qids": [
+      "07741c45",
+      "0a995998",
+      "195a1a1b",
+      "21d02d0d",
+      "618f13b2",
+      "8e91e7d9",
+      "92a0aa75",
+      "9a707b81",
+      "ad7109d1",
+      "b46e15ed",
+      "gpt4_2f8be40d",
+      "gpt4_372c3eed",
+      "gpt4_5438fa52",
+      "gpt4_cd90e484",
+      "gpt4_d6585ce8"
+     ]
+    }
+   },
+   "observed_outcome": {
+    "flash_always": "15 failed of 50 evolve errors (6.0 % of the 250)",
+    "flash_ladder": "16 failed of 53 evolve errors (6.4 % of the 250)",
+    "g54_always": "9 failed of 49 evolve errors (3.6 % of the 250)",
+    "g54_ladder": "15 failed of 49 evolve errors (6.0 % of the 250)"
+   },
+   "labeler_prior": {
+    "median_expected_gain_of_500": 8.5,
+    "n_labels": 96,
+    "proposed_surfaces": [
+     [
+      "answer prompt",
+      87
+     ],
+     [
+      "answer prompt (reasoning mode)",
+      4
+     ],
+     [
+      "answer prompt / reasoning mode",
+      2
+     ]
+    ]
+   },
+   "provenance": {
+    "benchmark": "LongMemEval-S",
+    "run": "2026-11-26",
+    "policy_arms": [
+     "flash_always",
+     "flash_ladder",
+     "g54_always",
+     "g54_ladder"
+    ],
+    "code_digests": [
+     "4421f9338b01"
+    ],
+    "harness": "seed (no edits yet)"
+   },
+   "attempts": []
+  },
+  {
+   "root_cause": "ESCALATION_REGRESSION",
+   "title": "Phase 1 was right, phase 2 replaced it",
+   "definition": "The forced commit was correct; the escalation searched, got distracted, and overwrote it with a wrong answer.",
+   "surface": "ladder policy (commit vs keep-phase-1), phase-2 answer selection",
+   "evidence_evolve": {
+    "flash_always": {
+     "n": 12,
+     "qids": [
+      "46a3abf7",
+      "5e1b23de",
+      "6a1eabeb",
+      "8077ef71",
+      "c4a1ceb8",
+      "gpt4_59c863d7",
+      "gpt4_68e94288",
+      "gpt4_7bc6cf22",
+      "gpt4_7ddcf75f",
+      "gpt4_a2d1d1f6",
+      "gpt4_b0863698",
+      "gpt4_e061b84g"
+     ]
+    },
+    "g54_always": {
+     "n": 20,
+     "qids": [
+      "0edc2aef",
+      "1b9b7252",
+      "21d02d0d",
+      "28bcfaac",
+      "57f827a0",
+      "5e1b23de",
+      "8077ef71",
+      "88432d0a_abs",
+      "b46e15ee",
+      "bf659f65",
+      "caf03d32",
+      "d01c6aa8",
+      "eac54add",
+      "ef66a6e5",
+      "gpt4_7bc6cf22",
+      "gpt4_7ddcf75f",
+      "gpt4_7fce9456",
+      "gpt4_a2d1d1f6",
+      "gpt4_b0863698",
+      "gpt4_e061b84g"
+     ]
+    },
+    "g54_ladder": {
+     "n": 2,
+     "qids": [
+      "19b5f2b3_abs",
+      "60bf93ed_abs"
+     ]
+    }
+   },
+   "observed_outcome": {
+    "flash_always": "12 failed of 50 evolve errors (4.8 % of the 250)",
+    "g54_always": "20 failed of 49 evolve errors (8.0 % of the 250)",
+    "g54_ladder": "2 failed of 49 evolve errors (0.8 % of the 250)"
+   },
+   "labeler_prior": {
+    "median_expected_gain_of_500": 12,
+    "n_labels": 71,
+    "proposed_surfaces": [
+     [
+      "ladder policy (commit vs keep-phase-1)",
+      68
+     ],
+     [
+      "ladder policy (keep-phase-1 on abstention) + action parsing",
+      1
+     ],
+     [
+      "ladder policy (M3_LADDER_POLICY)",
+      1
+     ]
+    ]
+   },
+   "provenance": {
+    "benchmark": "LongMemEval-S",
+    "run": "2026-11-26",
+    "policy_arms": [
+     "flash_always",
+     "g54_always",
+     "g54_ladder"
+    ],
+    "code_digests": [
+     "4421f9338b01"
+    ],
+    "harness": "seed (no edits yet)"
+   },
+   "attempts": []
+  },
+  {
+   "root_cause": "ESCALATION_FAILED",
+   "title": "Phase 2 ran and still failed",
+   "definition": "The loop ran its rounds and the final answer stayed wrong: queries did not surface the evidence, actions were misparsed, or the loop answered from the wrong session.",
+   "surface": "phase-2 prompt, search query formulation, action parsing, max rounds",
+   "evidence_evolve": {
+    "flash_always": {
+     "n": 1,
+     "qids": [
+      "gpt4_7fce9456"
+     ]
+    },
+    "g54_always": {
+     "n": 2,
+     "qids": [
+      "5025383b",
+      "70b3e69b"
+     ]
+    }
+   },
+   "observed_outcome": {
+    "flash_always": "1 failed of 50 evolve errors (0.4 % of the 250)",
+    "g54_always": "2 failed of 49 evolve errors (0.8 % of the 250)"
+   },
+   "labeler_prior": {
+    "median_expected_gain_of_500": 10.0,
+    "n_labels": 4,
+    "proposed_surfaces": [
+     [
+      "phase-2 search query formulation",
+      1
+     ],
+     [
+      "phase-2 search query formulation / max rounds",
+      1
+     ],
+     [
+      "phase-2 prompt / action parsing",
+      1
+     ]
+    ]
+   },
+   "provenance": {
+    "benchmark": "LongMemEval-S",
+    "run": "2026-11-26",
+    "policy_arms": [
+     "flash_always",
+     "g54_always"
+    ],
+    "code_digests": [
+     "4421f9338b01"
+    ],
+    "harness": "seed (no edits yet)"
+   },
+   "attempts": []
+  }
+ ]
+}
