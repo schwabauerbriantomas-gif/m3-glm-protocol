@@ -249,6 +249,7 @@ def test_paired_and_decide_accept_only_beyond_noise():
     opposite = {**roll, "gained": 2, "lost": 3, "delta_pp": -1.0, "p_one_sided": 0.8}
     chosen, decision = optimize.decide([(strong, {"errors": 0}, roll)], 0.10, {7: roll}, require_replica=True)
     assert chosen is strong and decision["paired"]["n_rollouts"] == 2 and decision["paired"]["net"] == 8
+    assert decision["chosen"] == 7  # the ledger names the accepted candidate; a resume rebuilds env from it
     assert decision["paired"]["p_one_sided"] < 0.05 and len(decision["rollouts"]) == 2
     chosen, decision = optimize.decide([(strong, {"errors": 0}, roll)], 0.10, {7: opposite}, require_replica=True)
     assert chosen is None and decision["decision"] == "keep"  # the replica flips the sign
