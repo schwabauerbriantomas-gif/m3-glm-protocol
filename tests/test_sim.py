@@ -9,7 +9,15 @@ import random
 import tempfile
 from pathlib import Path
 
-from sim import aggregate_sim, label_errors, memory, optimize, split_questions, taxonomy
+from sim import (
+    aggregate_sim,
+    jsonreply,
+    label_errors,
+    memory,
+    optimize,
+    split_questions,
+    taxonomy,
+)
 from sim import build_error_packets as bep
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -194,6 +202,20 @@ def test_apply_candidate_accepts_env_and_a_valid_diff_and_rejects_the_rest():
         assert not ok and "git apply" in reason
         ok, reason = optimize.apply_candidate(base, {"env": {}, "patches": [{"file": "bench/x.py", "diff": diff}]}, work)
         assert not ok and "outside protocol" in reason
+        # complete-file replacement: the format the proposer uses for code (LLM diffs get truncated)
+        ok, reason = optimize.apply_candidate(base, {"env": {}, "patches": [
+            {"file": "protocol/agent.py", "content": "import json\n\nX = json.dumps({'a': 1})\n"}]}, work)
+        assert ok, reason
+        assert "json.dumps" in (work / "protocol" / "agent.py").read_text(encoding="utf-8")
+        ok, reason = optimize.apply_candidate(base, {"env": {}, "patches": [
+            {"file": "protocol/agent.py", "content": "X = (\n"}]}, work)
+        assert not ok and "compile" in reason
+        ok, reason = optimize.apply_candidate(base, {"env": {}, "patches": [
+            {"file": "protocol/agent.py", "content": "X = 1\n"}]}, work)
+        assert not ok and "identical" in reason
+        ok, reason = optimize.apply_candidate(base, {"env": {}, "patches": [
+            {"file": "protocol/newmod.py", "content": "X = 1\n"}]}, work)
+        assert not ok and "does not exist" in reason
         assert (base / "protocol" / "agent.py").read_text(encoding="utf-8") == "X = 1\n"  # base untouched
 
 
@@ -229,5 +251,17 @@ def test_parse_candidates_and_screen():
     else:
         raise AssertionError("prose accepted as candidates")
     assert optimize.parse_screen('{"accept": true, "reason": "ok"}') == (True, "ok")
+    # the model emitted the object twice: the first complete object wins (pre-flight, 27-nov)
+    twice = '{"candidates": [{"id": 1, "env": {"M3_BLOCK_MAX_CHARS": "800"}}]}\n{"candidates": [{"id": 2}]}'
+    assert [c["id"] for c in optimize.parse_candidates(twice, 5)] == [1]
+    assert label_errors.parse_label('prose {"cause": "OTHER"} {"cause": "x"}')["cause"] == "OTHER"
+    ok, reason = optimize.parse_screen('{"accept": "yes"} trailing {"accept": false}')
+    assert ok and reason == ""
+    for bad in ("{not json", "[1, 2]", "{{{"):
+        try:
+            jsonreply.first_json(bad)
+        except ValueError:
+            continue
+        raise AssertionError(f"accepted {bad!r}")
     ok, reason = optimize.parse_screen("nope")
     assert not ok and "unparseable" in reason

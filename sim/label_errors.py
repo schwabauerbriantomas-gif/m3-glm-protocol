@@ -23,6 +23,7 @@ from pathlib import Path
 
 from protocol import llm
 from sim import taxonomy
+from sim.jsonreply import first_json
 
 DOUBLE = 15  # percent of packets labelled twice
 
@@ -68,10 +69,7 @@ def prompt_for(packet: dict) -> str:
 
 
 def parse_label(text: str) -> dict:
-    start, end = text.find("{"), text.rfind("}")
-    if start < 0 or end <= start:
-        raise ValueError(f"no JSON object in reply: {text[:120]!r}")
-    label = json.loads(text[start:end + 1])
+    label = first_json(text)
     if label.get("cause") not in taxonomy.CODES:
         label["invalid_cause"] = label.get("cause")
         label["cause"] = "OTHER"
