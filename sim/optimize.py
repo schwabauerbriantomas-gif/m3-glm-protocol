@@ -111,9 +111,12 @@ def run_bench(workdir: Path, haystack: str, questions: Path, out: Path, env_over
 
 
 def verdicts(rows_path: Path) -> dict[str, bool]:
+    """qid -> correct, for the questions the run answered. Rows in error are
+    dropped, not counted as wrong: a candidate must not 'gain' a question the
+    baseline failed to run."""
     with open(rows_path, encoding="utf-8") as f:
-        return {r["qid"]: bool(r.get("correct")) and not r.get("error")
-                for r in map(json.loads, f) if "qid" in r}
+        return {r["qid"]: bool(r.get("correct")) for r in map(json.loads, f)
+                if "qid" in r and not r.get("error")}
 
 
 # ── feedback and prompts ─────────────────────────────────────────────────

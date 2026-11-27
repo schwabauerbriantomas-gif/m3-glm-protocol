@@ -229,6 +229,13 @@ def test_paired_and_decide_accept_only_beyond_noise():
     pn = optimize.paired(base, noisy)
     assert pn["p_one_sided"] == 0.5
     assert optimize.paired(base, dict(base))["p_one_sided"] == 0.5  # nothing changed
+    with tempfile.TemporaryDirectory() as d:
+        rows = Path(d) / "rows.jsonl"
+        rows.write_text("\n".join(json.dumps(r) for r in (
+            {"qid": "q1", "correct": True}, {"qid": "q2", "correct": False}, {"qid": "q3", "error": "HTTP 429"})) + "\n",
+            encoding="utf-8")
+        v = optimize.verdicts(rows)
+        assert v == {"q1": True, "q2": False}, "an error row is dropped, never a 'wrong' verdict"
     good, bad = {"id": 1}, {"id": 2}
     chosen, decision = optimize.decide([(bad, {"errors": 0}, pn), (good, {"errors": 0}, p)], 0.10)
     assert chosen is good and decision["decision"] == "accept" and decision["paired"]["gained"] == 8
