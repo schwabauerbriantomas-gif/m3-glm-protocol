@@ -243,6 +243,18 @@ def test_paired_and_decide_accept_only_beyond_noise():
     assert chosen is None and decision["decision"] == "keep"
     assert optimize.decide([(good, {"errors": 3}, p)], 0.10)[0] is None  # crashed questions invalidate
     assert optimize.decide([(good, {"errors": 0}, p)], 0.001)[0] is None  # same evidence, stricter alpha
+    # replication: a candidate passes only with a positive delta in BOTH rollouts and pooled p < alpha
+    strong = {"id": 7}
+    roll = {"n_common": 100, "gained": 6, "lost": 2, "delta_pp": 4.0, "ci95": [0, 8], "p_one_sided": 0.07}
+    opposite = {**roll, "gained": 2, "lost": 3, "delta_pp": -1.0, "p_one_sided": 0.8}
+    chosen, decision = optimize.decide([(strong, {"errors": 0}, roll)], 0.10, {7: roll}, require_replica=True)
+    assert chosen is strong and decision["paired"]["n_rollouts"] == 2 and decision["paired"]["net"] == 8
+    assert decision["paired"]["p_one_sided"] < 0.05 and len(decision["rollouts"]) == 2
+    chosen, decision = optimize.decide([(strong, {"errors": 0}, roll)], 0.10, {7: opposite}, require_replica=True)
+    assert chosen is None and decision["decision"] == "keep"  # the replica flips the sign
+    assert optimize.decide([(strong, {"errors": 0}, roll)], 0.10, {}, require_replica=True)[0] is None
+    assert optimize.decide([(strong, {"errors": 0}, p)], 0.10)[0] is strong  # replication not required
+    assert optimize.pooled_p(0, 0) == 1.0 and optimize.pooled_p(8, 1) == 10 / 512 and optimize.pooled_p(1, 8) > 0.99
 
 
 def test_parse_candidates_and_screen():

@@ -19,6 +19,7 @@ is recorded in SIM with its predicted and its measured outcome.
 """
 import argparse
 import json
+import math
 import os
 import random
 import shutil
@@ -245,16 +246,44 @@ def paired(base: dict[str, bool], cand: dict[str, bool]) -> dict:
             "ci95": [round(lo, 2), round(hi, 2)], "p_one_sided": round(p2 / 2 if gained > lost else 1 - p2 / 2, 4)}
 
 
-def decide(results: list[tuple[dict, dict, dict]], alpha: float) -> tuple[dict | None, dict]:
-    """results = [(candidate, summary, paired)]. Accept the best candidate only
-    when the paired evidence beats noise; otherwise keep the harness."""
-    valid = [r for r in results if r[1].get("errors", 1) == 0 and r[2]["n_common"] > 0]
-    passing = [r for r in valid if r[2]["delta_pp"] > 0 and r[2]["p_one_sided"] < alpha]
+def pooled_p(gained: int, lost: int) -> float:
+    """One-sided exact binomial on the discordant pairs of all rollouts pooled."""
+    n = gained + lost
+    return 1.0 if n == 0 else min(1.0, sum(math.comb(n, i) for i in range(lost + 1)) / 2 ** n)
+
+
+def decide(results: list[tuple[dict, dict, dict]], alpha: float, replicas: dict | None = None,
+           require_replica: bool = False) -> tuple[dict | None, dict]:
+    """results = [(candidate, summary, paired rollout 1)], replicas = {id: paired rollout 2}.
+
+    Without replication a candidate passes on one rollout (Δ > 0, p < alpha).
+    With replication required, only replicated candidates pass, Δ must be > 0 in
+    EVERY rollout and the pooled one-sided p must beat alpha: ~10 % of the
+    questions flip between two runs of the same harness, so one rollout cannot
+    separate a small gain from noise."""
+    replicas = replicas or {}
+    scored = []
+    for cand, summary, p1 in results:
+        if summary.get("errors", 1) != 0 or p1["n_common"] == 0:
+            continue
+        rollouts = [p1] + ([replicas[cand["id"]]] if cand["id"] in replicas else [])
+        gained, lost = sum(r["gained"] for r in rollouts), sum(r["lost"] for r in rollouts)
+        scored.append((cand, rollouts, {
+            "gained": gained, "lost": lost, "net": gained - lost, "n_rollouts": len(rollouts),
+            "delta_pp_mean": round(sum(r["delta_pp"] for r in rollouts) / len(rollouts), 2),
+            "all_positive": all(r["delta_pp"] > 0 for r in rollouts),
+            "p_one_sided": round(pooled_p(gained, lost), 4)}))
+    if require_replica:
+        passing = [s for s in scored if s[2]["n_rollouts"] >= 2 and s[2]["all_positive"]
+                   and s[2]["p_one_sided"] < alpha]
+    else:
+        passing = [s for s in scored if s[2]["all_positive"] and s[2]["p_one_sided"] < alpha]
+    considered = [s[2] for s in scored]
     if not passing:
         return None, {"decision": "keep", "reason": "no candidate beat the harness beyond noise",
-                      "considered": [r[2] for r in valid]}
-    best = max(passing, key=lambda r: (r[2]["gained"] - r[2]["lost"], -r[2]["p_one_sided"]))
-    return best[0], {"decision": "accept", "paired": best[2], "considered": [r[2] for r in valid]}
+                      "considered": considered}
+    best = max(passing, key=lambda s: (s[2]["net"], -s[2]["p_one_sided"]))
+    return best[0], {"decision": "accept", "paired": best[2], "rollouts": best[1], "considered": considered}
 
 
 # ── main loop ────────────────────────────────────────────────────────────
@@ -277,6 +306,11 @@ def main() -> int:
     ap.add_argument("--tools", default="ladder")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--alpha", type=float, default=0.10)
+    ap.add_argument("--replicate-finalists", type=int, default=1,
+                    help="replicate the M best candidates; accepted only with a positive delta in "
+                         "every rollout and pooled p < alpha (0 disables)")
+    ap.add_argument("--env", action="append", default=[], metavar="K=V",
+                    help="initial knob override for H_0 (continue from an accepted harness)")
     args = ap.parse_args()
 
     run = Path(args.run_dir)
@@ -305,6 +339,11 @@ def main() -> int:
                 "env": c.get("env"), "rationale": (c.get("rationale") or "")[:200], **c.get("outcome", {})}
                for e in ledger for c in e.get("candidates", [])]
     env_over: dict[str, str] = {}
+    for kv in args.env:
+        k, v = kv.split("=", 1)
+        if k not in KNOBS:
+            raise SystemExit(f"unknown knob in --env: {k}")
+        env_over[k] = v
     prev_verdicts: dict[str, bool] | None = None
     prev_summary: dict = {}
 
@@ -389,8 +428,30 @@ def main() -> int:
             history.append({"round": t, "id": cand["id"], "root_cause": cand.get("root_cause"),
                             "env": cand.get("env"), "rationale": rec["rationale"], **rec["outcome"]})
 
+        # 4b. replicate the finalists (best M by single-rollout net gain, positive delta only)
+        replicas: dict[int, dict] = {}
+        if args.replicate_finalists and results:
+            ranked = sorted((r for r in results if r[1].get("errors", 1) == 0),
+                            key=lambda r: r[2]["gained"] - r[2]["lost"], reverse=True)
+            for cand, _summary, p1 in ranked[:args.replicate_finalists]:
+                if p1["delta_pp"] <= 0:
+                    continue
+                rdir2 = rdir / f"c{cand['id']}_replica"
+                workdir2 = rdir2 / "harness"
+                ok, reason = apply_candidate(harness_dir, cand, workdir2)
+                if not ok:
+                    raise SystemExit(f"finalist cannot be materialised a second time: {reason}")
+                if not (rdir2 / "summary.json").exists():
+                    run_bench(workdir2, args.haystack, qfile, rdir2, {**env_over, **cand["env"]},
+                              args.tools, args.workers, args.policy_model, args.judge_model)
+                p2 = paired(prev_verdicts, verdicts(rdir2 / "results.jsonl"))
+                replicas[cand["id"]] = p2
+                next(c for c in entry["candidates"] if c["id"] == cand["id"])["outcome"]["replica"] = p2
+                print(f"[r{t:02d}] replica of candidate {cand['id']}: Δ{p2['delta_pp']:+.2f}pp "
+                      f"(gained {p2['gained']}, lost {p2['lost']})", flush=True)
+
         # 5. select
-        chosen, decision = decide(results, args.alpha)
+        chosen, decision = decide(results, args.alpha, replicas, require_replica=bool(args.replicate_finalists))
         entry["decision"] = decision
         if chosen is None:
             print(f"[r{t:02d}] decision: keep harness ({decision['reason']})", flush=True)
@@ -407,12 +468,15 @@ def main() -> int:
                                            ensure_ascii=False)[:4000],
                 "rationale": (chosen.get("rationale") or "")[:800],
                 "predicted": chosen.get("predicted") or {},
-                "observed": {k: out[k] for k in ("score", "gained", "lost", "delta_pp", "p_one_sided")},
+                "observed": {**{k: out[k] for k in ("score", "gained", "lost", "delta_pp", "p_one_sided")},
+                             "pooled": decision["paired"], "rollouts": decision["rollouts"]},
                 "provenance": {"benchmark": "LongMemEval-S evolve", "policy": args.policy_model,
                                "round": t, "code": out["code"]}}, title=str(chosen.get("root_cause")))
             memory.save(sim, sim_path)
             print(f"[r{t:02d}] decision: ACCEPT candidate {chosen['id']} "
-                  f"({out['delta_pp']:+.2f}pp, p1={out['p_one_sided']}); recorded in SIM", flush=True)
+                  f"(pooled net {decision['paired']['net']:+d}, Δ̄ {decision['paired']['delta_pp_mean']:+.2f}pp, "
+                  f"p1={decision['paired']['p_one_sided']}, {decision['paired']['n_rollouts']} rollouts); "
+                  "recorded in SIM", flush=True)
         with open(ledger_path, "a", encoding="utf-8") as f:
             f.write(json.dumps(entry, ensure_ascii=False) + "\n")
     print(f"done: {len(ledger) + args.rounds - start_round} rounds, ledger {ledger_path}, SIM {sim_path}")
