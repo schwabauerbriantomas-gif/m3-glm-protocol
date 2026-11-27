@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Split the benchmark into an evolve set and a held-out set.
 
 Uniform random split without stratification, as in arXiv:2611.18856 §4.1; the

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Aggregate root-cause labels into a SIM seed and test its premise.
 
 SIM (arXiv:2611.18856) pays off only if the harness problems behind the

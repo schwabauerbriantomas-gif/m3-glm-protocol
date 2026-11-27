@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Label every failed question with one root cause of the taxonomy.
 
 One chat call per packet, through the harness's own transport
