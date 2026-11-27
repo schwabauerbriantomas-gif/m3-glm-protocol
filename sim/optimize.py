@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Harness RSI with SIM: proposer → screen → evaluate → select → record.
 
 Equation 1 of arXiv:2611.18856 with the memory of Equation 3. At round t the

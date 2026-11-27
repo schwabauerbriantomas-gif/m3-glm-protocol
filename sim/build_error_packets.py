@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build one diagnostic packet per failed question, from a published run.
 
 Nothing here calls a model. Every flag is computed from the run's own rows
